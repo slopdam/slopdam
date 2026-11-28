@@ -85,6 +85,8 @@ _CHOSEONG = re.compile(f"[{CHOSEONG}]")
 _OPENERS, _CLOSERS = "([{\"'“‘", ")]}%\"'”’"
 # After a digit, a short identifier with a number ("H5", "v3", "Q4") ends a range just as a digit does.
 DASH_RANGE_AFTER = "[A-Za-z]{1,3}[0-9]"
+# Punctuation that takes no space before it: a dash removed before one of these leaves no gap.
+DASH_TIGHT_BEFORE = ",.;:!?)]}%…、，。！？：；）」』"
 _ID_AFTER = re.compile(DASH_RANGE_AFTER)
 
 
@@ -100,8 +102,12 @@ def _dash_run(m: "re.Match[str]", ctx: Context) -> str:
     prev = s[start - 1] if start else "\n"
     nxt = s[end] if end < len(s) else "\n"
     inner = _wordish(prev, _CLOSERS) and _wordish(nxt, _OPENERS)
+    # When the dash goes, the text on either side must not run together ("Status: — pending" is
+    # "Status: pending", not "Status:pending"): keep one space if there was one and text follows.
+    gap = " " if ((lead or m.group(3)) and not prev.isspace() and not nxt.isspace()
+                  and prev not in _OPENERS and nxt not in DASH_TIGHT_BEFORE) else ""
     if len(run) >= 2:  # separator or emoticon: ㅡㅡ, ──, ——
-        return " " if inner else ""
+        return " " if inner else gap
     if prev.isdigit() and (nxt.isdigit() or _ID_AFTER.match(s, end)):  # 1–2, H1–H5, v1–v3
         return "~" if ctx.profile == "reader" else "-"
     head = s[s.rfind("\n", 0, start) + 1 : start]
@@ -115,7 +121,7 @@ def _dash_run(m: "re.Match[str]", ctx: Context) -> str:
     cell = len(lead) >= 2 or "\t" in lead or prev in "|}"
     if lead and cell and head.strip() and (nxt in "\n|" or "\t" in m.group(3)):
         return lead + "-" + m.group(3)
-    return ""
+    return gap
 
 
 # --- emoji (section 5) ----------------------------------------------------------

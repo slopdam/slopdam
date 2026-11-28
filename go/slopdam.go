@@ -85,10 +85,11 @@ type rulesSpec struct {
 		HangulChoseong string            `json:"hangul_choseong"`
 		HanKana        string            `json:"han_kana"`
 	} `json:"charsets"`
-	DashWordBefore string `json:"dash_word_before"`
-	DashWordAfter  string `json:"dash_word_after"`
-	DashRangeAfter string `json:"dash_range_after"`
-	Tidy           struct {
+	DashWordBefore  string `json:"dash_word_before"`
+	DashWordAfter   string `json:"dash_word_after"`
+	DashRangeAfter  string `json:"dash_range_after"`
+	DashTightBefore string `json:"dash_tight_before"`
+	Tidy            struct {
 		Scope      string `json:"scope"`
 		MultiSpace string `json:"multi_space"`
 		QuoteSpace string `json:"quote_space"`
@@ -254,11 +255,17 @@ var functions = map[string]action{
 			next = s[end]
 		}
 		inner := wordish(prev, spec.DashWordBefore) && wordish(next, spec.DashWordAfter)
+		// When the dash goes, keep one space if there was one and text follows on both sides.
+		gap := ""
+		if (lead != "" || trail != "") && !isSpace(prev) && !isSpace(next) &&
+			!strings.ContainsRune(spec.DashWordAfter, prev) && !strings.ContainsRune(spec.DashTightBefore, next) {
+			gap = " "
+		}
 		if len(run) >= 2 { // separator or emoticon: ㅡㅡ, ──
 			if inner {
 				return " "
 			}
-			return ""
+			return gap
 		}
 		rangeAfter := false
 		if end < len(s) {
@@ -291,7 +298,7 @@ var functions = map[string]action{
 		if lead != "" && cell && len(pyStrip(s[lineStart:start])) > 0 && (next == '\n' || next == '|' || strings.Contains(trail, "\t")) {
 			return lead + "-" + trail
 		}
-		return ""
+		return gap
 	},
 }
 
