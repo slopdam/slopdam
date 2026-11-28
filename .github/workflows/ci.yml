@@ -91,6 +91,22 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  vscode:
+    # The VS Code extension: the string scanner's tests, and that it bundles and packages. The tests that
+    # run inside VS Code (test/integration) need a VS Code app and are run locally.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+
   js-package:
     # What npm would publish: install the packed tarball and load both entry points.
     runs-on: ubuntu-latest

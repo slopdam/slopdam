@@ -171,6 +171,10 @@ GitHub Actions에서는 발견한 흔적을 PR에 주석(annotation)으로 표�
 
 자세한 내용은 [claude-plugin/README.ko.md](claude-plugin/README.ko.md)에 있습니다.
 
+## VS Code
+
+[vscode/](vscode/README.ko.md)의 확장은 로그 호출 안 문자열의 흔적을 경고로 보여 주고, 하나 또는 파일 전체를 고치는 빠른 수정을 제공합니다. 편집기 안에서 `@slopdam/core`를 돌리므로 Python이 필요 없습니다. 아직 Marketplace에는 없습니다. `cd vscode && npm ci && npm run package`로 만든 `.vsix`를 **Extensions: Install from VSIX...**로 설치하면 됩니다.
+
 ## 파이프
 
 ```bash

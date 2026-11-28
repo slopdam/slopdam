@@ -27,3 +27,6 @@ target/
 hf/dataset/out/
 hf/dataset/out-check/
 hf/model/out/
+
+# VS Code extension package (vscode/)
+*.vsix

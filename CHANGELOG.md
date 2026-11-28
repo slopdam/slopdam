@@ -4,6 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+- `vscode/`: a VS Code extension on @slopdam/core. It checks the string literals of log and print calls, each on its own, shows each trace as a diagnostic with the rule ID, and offers quick fixes for one finding or the whole file, plus a command to clean selected text. Settings for profile, level, inline dash, scope and languages. Tested by the string scanner's unit tests in CI and by tests that run inside VS Code locally. Released with `vscode-v*` tags to the Visual Studio Marketplace and Open VSX once their tokens are set (`release-vscode.yml`).
+
 ### Changed
 - `go/vet` requires the core module at go/v0.5.0, so its findings match slopdam 0.10.0 (identifier ranges and empty cells, #65). Released as go/vet/v0.4.0.
 

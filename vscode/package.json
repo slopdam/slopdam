@@ -1,0 +1,58 @@
+{
+  "name": "slopdam",
+  "displayName": "slopdam",
+  "description": "Find and fix AI-style traces in log messages: em dashes and the Korean ㅡ, emoji, markdown, curly quotes, separators, chatty openers.",
+  "version": "0.1.0",
+  "publisher": "slopdam",
+  "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://github.com/slopdam/slopdam/tree/main/vscode",
+  "repository": { "type": "git", "url": "https://github.com/slopdam/slopdam.git", "directory": "vscode" },
+  "bugs": { "url": "https://github.com/slopdam/slopdam/issues" },
+  "keywords": ["logging", "linter", "em-dash", "emoji", "korean", "ai", "slop"],
+  "categories": ["Linters"],
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:python", "onLanguage:javascript", "onLanguage:javascriptreact", "onLanguage:typescript",
+    "onLanguage:typescriptreact", "onLanguage:go", "onLanguage:java", "onLanguage:kotlin", "onLanguage:rust",
+    "onLanguage:ruby", "onLanguage:php", "onLanguage:swift"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "slopdam.fixFile", "title": "Fix all in this file", "category": "slopdam" },
+      { "command": "slopdam.cleanSelection", "title": "Clean selected text", "category": "slopdam" }
+    ],
+    "configuration": {
+      "title": "slopdam",
+      "properties": {
+        "slopdam.enable": { "type": "boolean", "default": true, "description": "Show slopdam findings." },
+        "slopdam.profile": { "type": "string", "enum": ["reader", "dev"], "default": "reader",
+          "enumDescriptions": ["Plain text for people: dashes become ': ', status emoji are removed.", "Text for tools: dashes become ' - ', status emoji become [OK], [FAIL], [WARN]."],
+          "description": "Which output the suggested fixes follow." },
+        "slopdam.level": { "type": "string", "enum": ["basic", "strong", "strict"], "default": "basic",
+          "description": "strong also removes Korean filler words and about 80 known chatty openers; strict also reports any other non-ASCII symbol." },
+        "slopdam.dashInline": { "type": "string", "enum": ["colon", "comma", "hyphen", "space"], "default": "colon",
+          "description": "reader profile: what a dash between words becomes." },
+        "slopdam.scope": { "type": "string", "enum": ["logCalls", "strings"], "default": "logCalls",
+          "enumDescriptions": ["String literals on lines that look like a log or print call.", "Every one-line string literal."],
+          "description": "Which strings to check." },
+        "slopdam.languages": { "type": "array", "items": { "type": "string" },
+          "default": ["python", "javascript", "javascriptreact", "typescript", "typescriptreact", "go", "java", "kotlin", "rust", "ruby", "php", "swift"],
+          "description": "Language IDs to check." }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.cjs",
+    "package": "node build.mjs && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@slopdam/core": "^0.6.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2"
+  }
+}

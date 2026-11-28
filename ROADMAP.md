@@ -89,7 +89,7 @@ The [log-slop](https://huggingface.co/datasets/slopdam/log-slop) dataset and the
 
 - [ ] Rust crate with a `tracing` layer
 - [x] Claude Code plugin: a hook that checks every file Claude writes or edits, and a skill (`claude-plugin/`)
-- [ ] Editor support on top of `check --format json` (VS Code first)
+- [ ] Editor support, VS Code first: the extension is in `vscode/`; it goes on the Visual Studio Marketplace and Open VSX with the first `vscode-v*` tag
 
 ### 1.0: stable
 
