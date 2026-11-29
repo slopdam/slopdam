@@ -1114,6 +1114,67 @@
           "dev": "count 3"
         }
       ]
+    },
+    {
+      "id": "dash-gap",
+      "title": "A removed dash leaves one space between the words around it",
+      "cases": [
+        {
+          "input": "Status: — pending",
+          "reader": "Status: pending",
+          "dev": "Status: pending"
+        },
+        {
+          "input": "Status:— pending",
+          "reader": "Status: pending",
+          "dev": "Status: pending"
+        },
+        {
+          "input": "Status: —— pending",
+          "reader": "Status: pending",
+          "dev": "Status: pending"
+        },
+        {
+          "input": "결과: ㅡ 없음",
+          "reader": "결과: 없음",
+          "dev": "결과: 없음"
+        },
+        {
+          "input": "done —, next",
+          "reader": "done, next",
+          "dev": "done, next"
+        },
+        {
+          "input": "( — x)",
+          "reader": "(x)",
+          "dev": "(x)"
+        },
+        {
+          "input": "x —. y",
+          "reader": "x. y",
+          "dev": "x. y"
+        },
+        {
+          "input": "ok — !",
+          "reader": "ok!",
+          "dev": "ok!"
+        },
+        {
+          "input": "완료 ㅡ",
+          "reader": "완료",
+          "dev": "완료"
+        },
+        {
+          "input": "a ── b",
+          "reader": "a b",
+          "dev": "a b"
+        },
+        {
+          "input": "Step 1/3 — ✅ done",
+          "reader": "Step 1/3: done",
+          "dev": "Step 1/3 - done"
+        }
+      ]
     }
   ]
 }

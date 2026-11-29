@@ -6,7 +6,7 @@
  *
  * Offsets in findings are UTF-16 code unit offsets, as everywhere in JavaScript.
  */
-import { compile, isAlnum, isDigit, pyRstrip, pyStrip, splitlines } from "./pyregex.js";
+import { compile, isAlnum, isDigit, isSpace, pyRstrip, pyStrip, splitlines } from "./pyregex.js";
 import { SPEC } from "./spec.generated.js";
 import type { Level, Profile, RuleSpec } from "./types.js";
 
@@ -131,7 +131,10 @@ const FUNCTIONS: Record<string, Fn> = {
     const prev = start ? charBefore(s, start) : "\n";
     const next = end < s.length ? charAt(s, end) : "\n";
     const inner = wordish(prev, SPEC.dash_word_before) && wordish(next, SPEC.dash_word_after);
-    if ([...run].length >= 2) return inner ? " " : ""; // separator or emoticon: ㅡㅡ, ──
+    // When the dash goes, keep one space if there was one and text follows on both sides.
+    const gap = (lead || m[3]) && !isSpace(prev) && !isSpace(next) && !SPEC.dash_word_after.includes(prev) &&
+      !SPEC.dash_tight_before.includes(next) ? " " : "";
+    if ([...run].length >= 2) return inner ? " " : gap; // separator or emoticon: ㅡㅡ, ──
     RANGE_AFTER.lastIndex = end;
     if (isDigit(prev) && (isDigit(next) || RANGE_AFTER.test(s))) return ctx.profile === "reader" ? "~" : "-"; // 1–2, H1–H5
     const head = s.slice(start === 0 ? 0 : s.lastIndexOf("\n", start - 1) + 1, start);
@@ -140,7 +143,7 @@ const FUNCTIONS: Record<string, Fn> = {
     // An empty cell after column padding, a table bar or a format placeholder: keep it, in ASCII.
     const cell = lead.length >= 2 || lead.includes("\t") || prev === "|" || prev === "}";
     if (lead && cell && pyStrip(head) && (next === "\n" || next === "|" || m[3]!.includes("\t"))) return lead + "-" + m[3]!;
-    return "";
+    return gap;
   },
 };
 
