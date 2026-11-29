@@ -1,0 +1,46 @@
+name: release-vscode
+
+# Push a tag like vscode-v0.1.0 to publish the VS Code extension (the vscode/ folder) to the Visual
+# Studio Marketplace and Open VSX. Each needs a token stored as a repository secret by a maintainer:
+# VSCE_PAT (an Azure DevOps token with Marketplace > Manage scope for the "slopdam" publisher) and
+# OVSX_PAT (an Open VSX token for the "slopdam" namespace). A registry whose secret is missing is
+# skipped, so the other can still publish. The .vsix is attached to the workflow run either way.
+
+on:
+  push:
+    tags: ["vscode-v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Tag matches package.json
+        run: test "vscode-v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: vscode/*.vsix
+      - name: Visual Studio Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "$VSCE_PAT" ]; then echo "::notice::VSCE_PAT is not set; skipping the Marketplace."; exit 0; fi
+          npx vsce publish --no-dependencies --packagePath *.vsix
+      - name: Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then echo "::notice::OVSX_PAT is not set; skipping Open VSX."; exit 0; fi
+          npx --yes ovsx@1.4.0 publish *.vsix
