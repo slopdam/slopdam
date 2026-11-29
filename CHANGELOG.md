@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning follows the output stability policy in [GOVERNANCE.md](GOVERNANCE.md).
 
-## [Unreleased]
+## [0.11.0] - 2026-11-29
 
 ### Output changes
 - `dash.run`: removing a dash no longer runs the words around it together. `Status: — pending` used to become `Status:pending` and `결과: ㅡ 없음` became `결과:없음`; now one space stays (`Status: pending`) when there was a space next to the dash and text follows on both sides. Before `,` `.` `)` and other closing punctuation, or after an opening bracket or quote, nothing stays as before (`done —, next` is `done, next`). The spec gains `dash_tight_before` and a conformance group, `dash-gap`; no existing expected output changes. JavaScript, Go and Java match Python on 40,000 random inputs.
