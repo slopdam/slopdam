@@ -2,6 +2,11 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Output follows slopdam's spec; see its [GOVERNANCE.md](https://github.com/slopdam/slopdam/blob/main/GOVERNANCE.md) for the output stability policy.
 
+## [0.7.0] - 2026-11-29
+
+### Output changes
+- From the spec (#70): removing a dash no longer runs the words around it together; `Status: — pending` becomes `Status: pending` instead of `Status:pending`.
+
 ## [0.6.0] - 2026-11-28
 
 ### Output changes
