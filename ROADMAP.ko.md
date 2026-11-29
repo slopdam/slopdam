@@ -89,7 +89,7 @@ slopdam/ (이 저장소)
 
 - [ ] `tracing` 레이어를 갖춘 Rust 크레이트
 - [x] Claude Code 플러그인: Claude가 쓰거나 고친 파일을 검사하는 훅과 스킬 (`claude-plugin/`)
-- [ ] 편집기 지원, VS Code부터: 확장은 `vscode/`에 있고, 첫 `vscode-v*` 태그와 함께 Visual Studio Marketplace와 Open VSX에 올림
+- [x] VS Code 확장(`vscode/`), [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam)에 공개, Open VSX는 다음
 
 ### 1.0: 안정판
 

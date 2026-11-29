@@ -173,7 +173,7 @@ Details are in [claude-plugin/README.md](claude-plugin/README.md).
 
 ## VS Code
 
-An extension in [vscode/](vscode/README.md) shows each trace in the strings of log calls as a warning, with a quick fix for one finding or the whole file. It runs `@slopdam/core` in the editor, so no Python is needed. It is not on the Marketplace yet; build it with `cd vscode && npm ci && npm run package` and install the `.vsix` with **Extensions: Install from VSIX...**.
+An extension in [vscode/](vscode/README.md) shows each trace in the strings of log calls as a warning, with a quick fix for one finding or the whole file. It runs `@slopdam/core` in the editor, so no Python is needed. Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam), or search for slopdam in the Extensions view.
 
 ## Pipe
 
