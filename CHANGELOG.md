@@ -2,6 +2,11 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning follows the output stability policy in [GOVERNANCE.md](GOVERNANCE.md).
 
+## [Unreleased]
+
+### Changed
+- `go/vet` requires the core module at go/v0.6.0, so its suggested fixes match slopdam 0.11.0 (a removed dash keeps the space between words, #70). Released as go/vet/v0.5.0.
+
 ## [0.11.0] - 2026-11-29
 
 ### Output changes
