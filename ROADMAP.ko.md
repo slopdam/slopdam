@@ -22,7 +22,7 @@ slopdam/ (이 저장소)
   ├── js/      JS/TS     @slopdam/core      0.5
   ├── go/      Go        slopdam            0.6
   ├── java/    JVM       slopdam            0.6
-  └── rust/    Rust      slopdam (crate)    계획
+  └── rust/    Rust      slopdam (crate)    0.8
 ```
 
 - [spec/](spec/README.ko.md)은 Python과 무관하게 동작을 정의합니다. `spec/conformance.json`의 모든 사례를 통과하면 올바른 구현이며, 각 구현의 CI가 이 사례를 실행합니다.
@@ -39,7 +39,7 @@ slopdam/ (이 저장소)
 | JavaScript, TypeScript | `@slopdam/core` (npm) | pino, winston | ESLint 규칙 (`@slopdam/core/eslint`) |
 | Go | `github.com/slopdam/slopdam/go` | `slog.Handler`, zap core | `go vet` 분석기 |
 | Java, Kotlin | `io.github.slopdam:slopdam` (Maven Central) | Logback, Log4j 2 `%slopdam` 변환기 | CLI |
-| Rust | `slopdam` (crates.io) | `tracing` 레이어, `log` | CLI |
+| Rust | `slopdam` (crates.io) | `tracing` 필드 포매터 | CLI |
 | 모든 언어 | CLI | 파이프로 `slopdam clean` | CLI, pre-commit, GitHub Action |
 
 ## 마일스톤
@@ -87,7 +87,7 @@ slopdam/ (이 저장소)
 
 ### 0.8: Rust와 편집기
 
-- [ ] `tracing` 레이어를 갖춘 Rust 크레이트
+- [x] `tracing` 필드 포매터를 갖춘 Rust 크레이트(`rust/`)
 - [x] Claude Code 플러그인: Claude가 쓰거나 고친 파일을 검사하는 훅과 스킬 (`claude-plugin/`)
 - [x] VS Code 확장(`vscode/`), [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam)에 공개, Open VSX는 다음
 

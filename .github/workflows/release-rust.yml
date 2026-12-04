@@ -1,0 +1,48 @@
+name: release-rust
+
+# Push a tag like rust-v0.1.0 to publish the slopdam crate (the rust/ folder) to crates.io.
+# Python releases use v* tags and release.yml; the tags never trigger each other.
+# Uses crates.io trusted publishing (OIDC), so no crates.io token is stored in the repository.
+# crates.io can only attach a trusted publisher to a crate that already exists, so the very
+# first version (0.1.0) is published once by a maintainer from their own machine
+# (`cd rust && cargo publish`). After that, on crates.io: slopdam > Settings > Trusted Publishing,
+# repository slopdam/slopdam, workflow release-rust.yml.
+# A version that is already on crates.io is skipped, so tagging a hand-published version is safe.
+
+on:
+  push:
+    tags: ["rust-v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Tag matches Cargo.toml
+        run: test "rust-v$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')" = "$GITHUB_REF_NAME"
+      - name: Skip if this version is already on crates.io
+        id: published
+        run: |
+          version="${GITHUB_REF_NAME#rust-v}"
+          if curl -sfA "slopdam-release (github.com/slopdam/slopdam)" "https://crates.io/api/v1/crates/slopdam/$version" > /dev/null; then
+            echo "already=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::slopdam $version is already on crates.io; nothing to publish."
+          else
+            echo "::notice::slopdam $version is not on crates.io yet; publishing."
+          fi
+      - if: steps.published.outputs.already != 'true'
+        run: cmp src/spec.json ../spec/rules.json && cargo test --all-features
+      - if: steps.published.outputs.already != 'true'
+        uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - if: steps.published.outputs.already != 'true'
+        run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

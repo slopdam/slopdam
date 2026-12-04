@@ -176,6 +176,25 @@ jobs:
           printf 'package vt\n\nimport "log"\n\nfunc G() { log.Print("🚀 x — y") }\n' > b.go
           ! go vet -vettool=/tmp/slopdamvet ./...
 
+  rust:
+    # The Rust crate: the embedded spec is current, and every conformance case passes.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: ["1.80", "stable"]
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install ${{ matrix.rust }} --profile minimal --component rustfmt,clippy && rustup default ${{ matrix.rust }}
+      - run: cmp src/spec.json ../spec/rules.json
+      - run: cargo fmt --check
+      - run: cargo clippy --all-features --all-targets -- -D warnings
+      - run: cargo test --all-features
+      - run: cargo test --no-default-features
+
   java:
     # The Java modules: core (every conformance case), Logback and Log4j 2 converters.
     runs-on: ubuntu-latest
