@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Every case in spec/conformance.json, for both profiles, and the embedded spec matches spec/.
-// These read ../spec, so they run in the repository, not from the published crate.
+// These read ../spec, so they run in the repository and are skipped in the published crate;
+// in CI a missing spec is an error.
 
 use slopdam::{Options, Sanitizer, LEVEL_CRITICAL, LEVEL_DEBUG, LEVEL_ERROR, LEVEL_INFO, LEVEL_WARNING};
 use std::path::Path;
 
 fn spec_dir() -> Option<&'static Path> {
     let dir = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../spec"));
+    assert!(dir.exists() || std::env::var_os("CI").is_none(), "../spec is missing");
     dir.exists().then_some(dir)
 }
 
@@ -58,6 +60,8 @@ fn conformance() {
                         "{} {profile}: {input:?} -> {got:?}, want {want:?}",
                         group["id"]
                     ));
+                } else if s.clean_level(want, levelno) != want {
+                    failed.push(format!("{} {profile}: not idempotent on {want:?}", group["id"]));
                 }
             }
         }

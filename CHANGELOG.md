@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `rust/`: the Rust crate `slopdam`, a port of the engine on `fancy-regex` with `clean`, `clean_level` and `findings`. With the `tracing` feature, `slopdam::tracing::CleanFields` cleans each event's message in `tracing_subscriber::fmt`. It passes every conformance case and matches Python on 40,000 random inputs (outputs and findings). CI runs fmt, clippy and the tests; `rust-v*` tags publish to crates.io (`release-rust.yml`).
 
 ### Changed
+- The Rust conformance test also checks that each expected output is stable on a second pass, like the other ports, and fails in CI when `spec/` is missing instead of skipping.
 - `go/vet` requires the core module at go/v0.6.0, so its suggested fixes match slopdam 0.11.0 (a removed dash keeps the space between words, #70). Released as go/vet/v0.5.0.
 
 ## [0.11.0] - 2026-11-29

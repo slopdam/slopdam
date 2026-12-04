@@ -95,7 +95,7 @@ The [log-slop](https://huggingface.co/datasets/slopdam/log-slop) dataset and the
 
 - [x] Emoji ranges generated from Unicode `emoji-data.txt` instead of a hand-written table, so the spec is complete before it is frozen (checked in CI)
 - [ ] Spec version 1 frozen; output changes only in major versions
-- [ ] Every port passes the full conformance suite in CI
+- [x] Every port passes the full conformance suite in CI: Python, JavaScript (ESM and CommonJS), Go, Java and Rust run every case for both profiles and check that the output is stable on a second pass
 - [ ] Documentation site with a rule reference generated from the spec
 
 ## Out of scope
