@@ -22,7 +22,7 @@ slopdam/ (this repository)
   ├── js/      JS/TS     @slopdam/core      0.5
   ├── go/      Go        slopdam            0.6
   ├── java/    JVM       slopdam            0.6
-  └── rust/    Rust      slopdam (crate)    planned
+  └── rust/    Rust      slopdam (crate)    0.8
 ```
 
 - [spec/](spec/README.md) defines the behavior without reference to Python. A port is correct when it passes every case in `spec/conformance.json`, and its CI runs those cases.
@@ -39,7 +39,7 @@ slopdam/ (this repository)
 | JavaScript, TypeScript | `@slopdam/core` (npm) | pino, winston | ESLint rule (`@slopdam/core/eslint`) |
 | Go | `github.com/slopdam/slopdam/go` | `slog.Handler`, zap core | `go vet` analyzer |
 | Java, Kotlin | `io.github.slopdam:slopdam` (Maven Central) | Logback and Log4j 2 `%slopdam` converters | CLI |
-| Rust | `slopdam` (crates.io) | `tracing` layer, `log` | CLI |
+| Rust | `slopdam` (crates.io) | `tracing` field formatter | CLI |
 | Any | CLI | `slopdam clean` in a pipe | CLI, pre-commit, GitHub Action |
 
 ## Milestones
@@ -87,7 +87,7 @@ The [log-slop](https://huggingface.co/datasets/slopdam/log-slop) dataset and the
 
 ### 0.8: Rust and editors
 
-- [ ] Rust crate with a `tracing` layer
+- [x] Rust crate with a `tracing` field formatter (`rust/`)
 - [x] Claude Code plugin: a hook that checks every file Claude writes or edits, and a skill (`claude-plugin/`)
 - [x] VS Code extension (`vscode/`), on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam); Open VSX to follow
 

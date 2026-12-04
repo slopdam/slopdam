@@ -1,0 +1,27 @@
+[package]
+name = "slopdam"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Strip AI-generated traces (em dashes, emoji, separators, markdown) from log messages. Rust port of slopdam, conformance-tested against its spec."
+license = "MIT"
+repository = "https://github.com/slopdam/slopdam"
+homepage = "https://github.com/slopdam/slopdam/tree/main/rust"
+readme = "README.md"
+keywords = ["logging", "tracing", "linter", "emoji", "korean"]
+categories = ["text-processing", "development-tools::debugging"]
+include = ["src/**", "Cargo.toml", "README.md", "README.ko.md", "LICENSE"]
+
+[dependencies]
+fancy-regex = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing-core = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", optional = true, default-features = false, features = ["fmt", "std"] }
+
+[dev-dependencies]
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[features]
+tracing = ["dep:tracing-core", "dep:tracing-subscriber"]

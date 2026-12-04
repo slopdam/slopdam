@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Per-line latency of slopdam on log-slop's test split, in every port that runs here.
 
-    python scripts/bench_lines.py              # rules: Python, JavaScript (needs `cd js && npm run build`), Go
+    python scripts/bench_lines.py              # rules: Python, JavaScript (needs `cd js && npm run build`), Go, Rust
     python scripts/bench_lines.py --chatter    # also the chatter model on CPU (needs slopdam[chatter])
 
 Each line is timed on its own after a warm-up pass, and the table gives the median, p95 and p99 of
@@ -86,6 +86,11 @@ def main(argv=None) -> int:
                                      capture_output=True, text=True, check=True)
                 go = subprocess.run(["go", "env", "GOVERSION"], capture_output=True, text=True).stdout.strip()
                 rows.append((go.replace("go", "Go ", 1), name, summary(json.loads(out.stdout))))
+            if shutil.which("cargo"):
+                out = subprocess.run(["cargo", "run", "--quiet", "--release", "--example", "bench", "--", str(data), profile, level],
+                                     cwd=ROOT / "rust", capture_output=True, text=True, check=True)
+                rust = subprocess.run(["rustc", "--version"], capture_output=True, text=True).stdout.split()[1]
+                rows.append((f"Rust {rust}", name, summary(json.loads(out.stdout))))
         if a.chatter:
             from slopdam import chatter
 
