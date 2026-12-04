@@ -147,7 +147,7 @@ repos:
       - id: slopdam
 ```
 
-GitHub Actions에서는 발견한 흔적을 PR에 주석(annotation)으로 표시합니다.
+GitHub Actions에서는 발견한 흔적을 PR에 주석(annotation)으로 표시합니다([GitHub Marketplace의 slopdam](https://github.com/marketplace/actions/slopdam)).
 
 ```yaml
 - uses: actions/checkout@v7

@@ -147,7 +147,7 @@ repos:
       - id: slopdam
 ```
 
-GitHub Actions, with findings shown as annotations on the pull request:
+GitHub Actions, with findings shown as annotations on the pull request ([slopdam on the GitHub Marketplace](https://github.com/marketplace/actions/slopdam)):
 
 ```yaml
 - uses: actions/checkout@v7
