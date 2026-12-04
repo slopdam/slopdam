@@ -211,6 +211,16 @@
           "input": "line one\n⚠️ line two",
           "reader": "line one\nline two",
           "dev": "line one\nline two"
+        },
+        {
+          "input": "✓ Build passed ★ 3 checks ☐ docs",
+          "reader": "Build passed 3 checks docs",
+          "dev": "Build passed 3 checks docs"
+        },
+        {
+          "input": "© 2026 Acme™, licensed ® ↔ partners",
+          "reader": "© 2026 Acme™, licensed ® <-> partners",
+          "dev": "© 2026 Acme™, licensed ® <-> partners"
         }
       ]
     },

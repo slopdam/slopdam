@@ -4,6 +4,9 @@
     python scripts/gen_spec.py            rewrite spec/rules.json and the expected outputs in spec/conformance.json
     python scripts/gen_spec.py --check    exit 1 if either file is out of date (used in CI)
 
+It also keeps the emoji ranges in src/slopdam/rules.py in step with Unicode's emoji-data.txt
+(scripts/emoji_ranges.py). If they change, run the script a second time so spec/ picks them up.
+
 spec/conformance.json is curated by hand: add an "input" (and optional "options"),
 then run this script to fill in "reader" and "dev". Review the diff before committing:
 a changed expected value is an output change (see GOVERNANCE.md).
@@ -18,7 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
+import emoji_ranges  # noqa: E402
 from slopdam import rules  # noqa: E402
 
 SPEC = ROOT / "spec"
@@ -85,6 +90,15 @@ def expected(case: dict) -> dict:
     return out
 
 
+def rules_py() -> str:
+    path = ROOT / "src" / "slopdam" / "rules.py"
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"(# BEGIN emoji ranges\n)(.*?)(# END emoji ranges\n)", text, re.S)
+    if not m:
+        raise SystemExit(f"{path}: no BEGIN/END emoji ranges block")
+    return text[:m.start(2)] + emoji_ranges.python_source() + text[m.end(2):]
+
+
 def dump(data) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
@@ -96,7 +110,8 @@ def main(argv: list) -> int:
     for group in conf["groups"]:
         for case in group["cases"]:
             case.update(expected(case))
-    outputs = {SPEC / "rules.json": dump(rules_json()), conf_path: dump(conf)}
+    outputs = {ROOT / "src" / "slopdam" / "rules.py": rules_py(),
+               SPEC / "rules.json": dump(rules_json()), conf_path: dump(conf)}
 
     stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
     if check:

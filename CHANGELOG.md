@@ -5,6 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ## [Unreleased]
 
 ### Added
+- The emoji ranges are generated from Unicode 17.0 `emoji-data.txt` (`scripts/data/`, under the Unicode License V3) by `scripts/emoji_ranges.py`: every Extended_Pictographic character except text symbols that logs use (`©`, `®`, `™` and ten arrows), the dingbat, shape and symbol blocks that the table already covered (check marks, stars, ballot boxes), and the emoji components. `scripts/gen_spec.py --check` fails in CI when `rules.py` and the file disagree. The only change to the set is U+1FC00 to U+1FFFD, which Unicode reserves for future emoji; no assigned character is added or dropped, and no expected output changes. Two conformance cases pin the behavior (`✓ ★ ☐` removed, `© ™ ®` kept).
 - `rust/`: the Rust crate `slopdam`, a port of the engine on `fancy-regex` with `clean`, `clean_level` and `findings`. With the `tracing` feature, `slopdam::tracing::CleanFields` cleans each event's message in `tracing_subscriber::fmt`. It passes every conformance case and matches Python on 40,000 random inputs (outputs and findings). CI runs fmt, clippy and the tests; `rust-v*` tags publish to crates.io (`release-rust.yml`).
 
 ### Changed
