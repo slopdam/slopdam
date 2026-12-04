@@ -125,11 +125,17 @@ def _dash_run(m: "re.Match[str]", ctx: Context) -> str:
 
 
 # --- emoji (section 5) ----------------------------------------------------------
-_EMOJI_CLASS = (
-    "\U0001F000-\U0001FAFF☀-➿⬀-⯿⌀-⏿■-◿"
-    "‼⁉ℹ〰〽㊗㊙Ⓜ"
-    "\U0001F1E6-\U0001F1FF\U000E0020-\U000E007F️⃣‍"
+# The pictographs, symbols and emoji components that emoji.pictograph removes. Generated from
+# Unicode's emoji-data.txt by scripts/gen_spec.py (see scripts/emoji_ranges.py); do not edit.
+# BEGIN emoji ranges
+# Unicode 17.0
+_EMOJI_BASE = (
+    "\u203C\u2049\u2139\u2300-\u23FF\u24C2\u25A0-\u27BF\u2B00-\u2BFF\u3030\u303D"
+    "\u3297\u3299\U0001F000-\U0001FAFF\U0001FC00-\U0001FFFD\U000E0020-\U000E007F"
 )
+# END emoji ranges
+_EMOJI_JOINERS = "\uFE0F\u20E3\u200D"  # variation selector 16, keycap, zero-width joiner
+_EMOJI_CLASS = _EMOJI_BASE + _EMOJI_JOINERS
 _STATUS = {
     "[OK]": "✅✔☑\U0001F7E2\U0001F197",
     "[FAIL]": "❌✖\U0001F534⛔\U0001F6AB❎",
@@ -248,7 +254,7 @@ RULES: tuple = (
     # An emoji takes its trailing spaces with it, so "⚠️ text" on any line leaves no stray indent.
     # Bare combining marks (keycap "1️⃣ ") keep the space, or "1 단계" would become "1단계".
     _r("emoji.pictograph", "basic",
-       "[" + _EMOJI_CLASS.replace("️⃣‍", "") + "][" + _EMOJI_CLASS + "]*[ \t]*|[️⃣‍]+",
+       "[" + _EMOJI_BASE + "][" + _EMOJI_CLASS + "]*[ \t]*|[" + _EMOJI_JOINERS + "]+",
        _both(""), "emoji or pictograph"),
     # Before the markdown rules: "‐‐‐" must become "---" while md.hr can still see it.
     _r("dash.hyphen", "basic", f"[{HYPHENS}]", _both("-"), "Unicode hyphen or minus"),

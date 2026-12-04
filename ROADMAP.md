@@ -93,7 +93,7 @@ The [log-slop](https://huggingface.co/datasets/slopdam/log-slop) dataset and the
 
 ### 1.0: stable
 
-- [ ] Emoji ranges generated from Unicode `emoji-data.txt` instead of a hand-written table, so the spec is complete before it is frozen
+- [x] Emoji ranges generated from Unicode `emoji-data.txt` instead of a hand-written table, so the spec is complete before it is frozen (checked in CI)
 - [ ] Spec version 1 frozen; output changes only in major versions
 - [ ] Every port passes the full conformance suite in CI
 - [ ] Documentation site with a rule reference generated from the spec
