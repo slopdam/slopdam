@@ -94,7 +94,7 @@ The [log-slop](https://huggingface.co/datasets/slopdam/log-slop) dataset and the
 ### 1.0: stable
 
 - [x] Emoji ranges generated from Unicode `emoji-data.txt` instead of a hand-written table, so the spec is complete before it is frozen (checked in CI)
-- [ ] Spec version 1 frozen; output changes only in major versions
+- [x] Spec version 1 frozen; output changes only in major versions (from slopdam 1.0.0, checked in CI by `scripts/check_frozen.py`)
 - [x] Every port passes the full conformance suite in CI: Python, JavaScript (ESM and CommonJS), Go, Java and Rust run every case for both profiles and check that the output is stable on a second pass
 - [x] Documentation site with a rule reference generated from the spec ([slopdam.github.io/slopdam](https://slopdam.github.io/slopdam/), `scripts/gen_site.py`)
 

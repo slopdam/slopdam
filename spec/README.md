@@ -54,3 +54,5 @@ Patterns use Python `re` syntax. Notes for other engines:
 ## Versioning
 
 `spec_version` changes only when the meaning of the files changes, not when rules or cases are added. Ports live in this repository and read these files directly; CI runs `conformance.json` against every one of them on each pull request. A change to an expected output is an output change and follows the policy in [GOVERNANCE.md](../GOVERNANCE.md).
+
+Spec version 1 is frozen from slopdam 1.0.0: within 1.x, the meaning of these files, the defaults and the expected output of every released case stay the same. `scripts/check_frozen.py` checks this in CI against the last release tag; an intended fix to an existing output is listed in `output-changes.json`.
