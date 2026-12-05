@@ -333,6 +333,11 @@
           "input": "결과：성공（3건）",
           "reader": "결과:성공(3건)",
           "dev": "결과:성공(3건)"
+        },
+        {
+          "input": "Saved 3 rows,　next step",
+          "reader": "Saved 3 rows, next step",
+          "dev": "Saved 3 rows, next step"
         }
       ]
     },
@@ -525,6 +530,14 @@
           },
           "reader": "저장되었습니다",
           "dev": "성공적으로 저장되었습니다"
+        },
+        {
+          "input": "Temp 20°C ✅ ok",
+          "options": {
+            "level": "strict"
+          },
+          "reader": "Temp 20°C ok",
+          "dev": "Temp 20°C ok"
         }
       ]
     },
