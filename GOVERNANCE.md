@@ -32,7 +32,15 @@ slopdam changes the format of people's logs, so a change in output is a compatib
 | Unicode data update | Minor | Minor, listing newly matched characters in the changelog |
 | Different default profile or level | Minor | Major |
 
-From 1.0, users who need fixed output will be able to pin a rule set version (for example `ruleset = "1.0"`).
+### What 1.0 freezes
+
+From slopdam 1.0.0, spec version 1 is frozen: the meaning of the files in [spec/](spec/README.md), the profiles, levels and defaults, and the expected output of every conformance case in a release stay the same for the whole 1.x series. Every package in this repository runs those cases in CI, so the promise holds in every language, whatever each package's own version number is.
+
+- `scripts/check_frozen.py` runs in CI and compares `spec/` with the last release tag. A pull request that changes an expected output, removes a case or changes a default fails, unless it starts a new major version.
+- A fix that must change an existing output in a minor or patch release (a clear false positive) lists the case in `spec/output-changes.json` with the version and the reason, and the changelog names it under "Output changes".
+- New cases can be added at any time; they pin behavior that was not pinned before.
+
+To keep the output you have, pin the major version: `slopdam>=1,<2` (pip), `^1.0.0` (npm), and the same for the other packages once they reach 1.0. There is no separate rule set setting.
 
 ## Releases
 

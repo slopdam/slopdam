@@ -54,3 +54,5 @@
 ## 버전
 
 `spec_version`은 규칙이나 사례가 추가될 때가 아니라 파일의 의미가 바뀔 때만 올라갑니다. 구현은 모두 이 저장소에 있고 이 파일들을 직접 읽습니다. CI는 PR마다 모든 구현에 `conformance.json`을 실행합니다. 기대 출력이 바뀌면 출력 변경이며 [GOVERNANCE.ko.md](../GOVERNANCE.ko.md)의 정책을 따릅니다.
+
+명세 버전 1은 slopdam 1.0.0부터 고정됩니다. 1.x 동안 이 파일들의 의미, 기본값, 릴리스된 모든 사례의 기대 출력이 바뀌지 않습니다. CI에서 `scripts/check_frozen.py`가 마지막 릴리스 태그와 비교해 확인하고, 기존 출력을 의도적으로 고친 경우는 `output-changes.json`에 적습니다.

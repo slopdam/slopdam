@@ -94,7 +94,7 @@ slopdam/ (이 저장소)
 ### 1.0: 안정판
 
 - [x] 명세를 고정하기 전에 직접 쓴 표 대신 유니코드 `emoji-data.txt`에서 생성한 이모지 범위로 채우기(CI에서 확인)
-- [ ] 명세 버전 1 고정, 출력 변경은 메이저 버전에서만
+- [x] 명세 버전 1 고정, 출력 변경은 메이저 버전에서만(slopdam 1.0.0부터, CI에서 `scripts/check_frozen.py`로 확인)
 - [x] 모든 구현이 CI에서 전체 적합성 사례를 통과: Python, JavaScript(ESM과 CommonJS), Go, Java, Rust가 두 프로필로 모든 사례를 돌리고, 한 번 더 돌려도 결과가 같은지 확인
 - [x] 명세에서 규칙 문서를 생성하는 문서 사이트([slopdam.github.io/slopdam](https://slopdam.github.io/slopdam/ko/), `scripts/gen_site.py`)
 

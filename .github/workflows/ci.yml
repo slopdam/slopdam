@@ -52,10 +52,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # check_frozen.py compares with the last release tag
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python scripts/gen_spec.py --check
+      # From 1.0, the output of every released case stays the same within a major version.
+      - run: python scripts/check_frozen.py
       # docs/RULES.md and RULES.ko.md list every rule, and the documentation site builds.
       - run: python scripts/gen_site.py --check && python scripts/gen_site.py /tmp/site
 
