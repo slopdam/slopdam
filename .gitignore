@@ -30,3 +30,6 @@ hf/model/out/
 
 # VS Code extension package (vscode/)
 *.vsix
+
+# Documentation site build output (scripts/gen_site.py)
+site/
