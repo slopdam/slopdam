@@ -91,7 +91,7 @@ The [log-slop](https://huggingface.co/datasets/slopdam/log-slop) dataset and the
 - [x] Claude Code plugin: a hook that checks every file Claude writes or edits, and a skill (`claude-plugin/`)
 - [x] VS Code extension (`vscode/`), on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam); Open VSX to follow
 
-### 1.0: stable
+### 1.0: stable (released: slopdam 1.0.0)
 
 - [x] Emoji ranges generated from Unicode `emoji-data.txt` instead of a hand-written table, so the spec is complete before it is frozen (checked in CI)
 - [x] Spec version 1 frozen; output changes only in major versions (from slopdam 1.0.0, checked in CI by `scripts/check_frozen.py`)

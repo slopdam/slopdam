@@ -91,7 +91,7 @@ slopdam/ (이 저장소)
 - [x] Claude Code 플러그인: Claude가 쓰거나 고친 파일을 검사하는 훅과 스킬 (`claude-plugin/`)
 - [x] VS Code 확장(`vscode/`), [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam)에 공개, Open VSX는 다음
 
-### 1.0: 안정판
+### 1.0: 안정판(배포됨: slopdam 1.0.0)
 
 - [x] 명세를 고정하기 전에 직접 쓴 표 대신 유니코드 `emoji-data.txt`에서 생성한 이모지 범위로 채우기(CI에서 확인)
 - [x] 명세 버전 1 고정, 출력 변경은 메이저 버전에서만(slopdam 1.0.0부터, CI에서 `scripts/check_frozen.py`로 확인)
