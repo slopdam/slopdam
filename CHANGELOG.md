@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+- `slopdam mcp`: a Model Context Protocol server over stdio, standard library only (#84). Its `clean` tool returns cleaned text and its `check` tool returns findings (rule ID, line, column, fix) for text or for files and directories, read-only, with the same file walking and scopes as `slopdam check`. Settings come from the project's slopdam.toml or pyproject.toml, then options given before `mcp`, then the tool call. Results carry `structuredContent` for clients on protocol 2025-06-18 or later. No output changes.
+- `python -m slopdam` runs the CLI.
+
 ## [1.0.0] - 2026-12-05
 
 The first stable release. Spec version 1 is frozen: within 1.x, the output for every conformance case stays the same in every package (see GOVERNANCE.md). No output changes from 0.11.0.

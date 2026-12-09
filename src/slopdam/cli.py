@@ -4,6 +4,7 @@
     slopdam check [PATH ...]   report rule hits, exit 1 if any (- reads stdin)
     slopdam fix [PATH ...]     rewrite string literals in Python files (--diff to preview)
     slopdam clean              read stdin, write cleaned text to stdout (--chatter: also the opener model)
+    slopdam mcp                serve clean and check to agents over the Model Context Protocol (stdio)
 
 Settings come from slopdam.toml or [tool.slopdam] in pyproject.toml (see config.py);
 command line options win over the file. Exit codes: 0 clean, 1 findings, 2 usage or config error.
@@ -269,6 +270,13 @@ def clean(args: argparse.Namespace) -> int:
     return 0
 
 
+def mcp(args: argparse.Namespace) -> int:
+    from .mcp import serve
+
+    return serve({"config": args.config, "profile": args.profile, "level": args.level,
+                  "dash_inline": args.dash_inline, "disable": args.disable})
+
+
 def main(argv: list = None) -> int:
     parser = argparse.ArgumentParser(prog="slopdam", description="Strip AI-generated patterns from log output.")
     parser.add_argument("--config", metavar="FILE", help="settings file (default: nearest slopdam.toml or pyproject.toml)")
@@ -297,6 +305,9 @@ def main(argv: list = None) -> int:
     p_clean.add_argument("--chatter", action="store_true",
                          help='also remove chatty openers with the slopdam/chatter-tagger model (pip install "slopdam[chatter]")')
     p_clean.set_defaults(func=clean)
+
+    p_mcp = sub.add_parser("mcp", help="serve clean and check to agents over the Model Context Protocol (stdio)")
+    p_mcp.set_defaults(func=mcp)
 
     args = parser.parse_args(argv)
     try:

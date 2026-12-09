@@ -171,6 +171,22 @@ GitHub Actions에서는 발견한 흔적을 PR에 주석(annotation)으로 표�
 
 자세한 내용은 [claude-plugin/README.ko.md](claude-plugin/README.ko.md)에 있습니다.
 
+## MCP 서버
+
+`slopdam mcp`는 Model Context Protocol(stdio)로 에이전트와 편집기에 도구 두 개를 제공합니다. `clean`은 정리한 텍스트를 돌려주고, `check`는 텍스트나 소스 파일의 흔적을 규칙 ID, 위치, 고칠 내용과 함께 알려 주며 아무것도 바꾸지 않습니다. 프로젝트의 slopdam 설정을 따르고, 도구를 부를 때 `profile`, `level`, `dash_inline`, `disable`을 정할 수 있습니다. slopdam 말고는 필요한 것이 없습니다.
+
+```bash
+claude mcp add slopdam -- slopdam mcp
+```
+
+다른 클라이언트는 MCP 설정에 같은 명령을 넣으면 됩니다.
+
+```json
+{"mcpServers": {"slopdam": {"command": "slopdam", "args": ["mcp"]}}}
+```
+
+`mcp` 앞에 준 옵션은 기본값이 됩니다. 예: `slopdam --profile dev mcp`.
+
 ## VS Code
 
 [vscode/](vscode/README.ko.md)의 확장은 로그 호출 안 문자열의 흔적을 경고로 보여 주고, 하나 또는 파일 전체를 고치는 빠른 수정을 제공합니다. 편집기 안에서 `@slopdam/core`를 돌리므로 Python이 필요 없습니다. [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam)에서 설치하거나, 확장 보기에서 slopdam을 검색하면 됩니다.
