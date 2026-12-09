@@ -171,6 +171,22 @@ A plugin checks the log messages in every file Claude writes or edits and tells 
 
 Details are in [claude-plugin/README.md](claude-plugin/README.md).
 
+## MCP server
+
+`slopdam mcp` serves two tools to agents and editors over the Model Context Protocol (stdio): `clean` returns cleaned text, and `check` lists the traces in text or in source files with rule ID, position and fix, without changing anything. It uses your project's slopdam settings, and a tool call can set `profile`, `level`, `dash_inline` and `disable`. It needs only slopdam itself.
+
+```bash
+claude mcp add slopdam -- slopdam mcp
+```
+
+Other clients take the same command in their MCP settings:
+
+```json
+{"mcpServers": {"slopdam": {"command": "slopdam", "args": ["mcp"]}}}
+```
+
+Options given before `mcp` become the defaults, for example `slopdam --profile dev mcp`.
+
 ## VS Code
 
 An extension in [vscode/](vscode/README.md) shows each trace in the strings of log calls as a warning, with a quick fix for one finding or the whole file. It runs `@slopdam/core` in the editor, so no Python is needed. Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=slopdam.slopdam), or search for slopdam in the Extensions view.
