@@ -197,6 +197,22 @@ An extension in [vscode/](vscode/README.md) shows each trace in the strings of l
 tail -f app.log | slopdam clean
 ```
 
+## Streaming model output
+
+Clean model output while it streams, before it reaches the user. Each finished line comes out as soon as its line break arrives, and the pieces joined give exactly what `clean()` gives for the whole text.
+
+```python
+from slopdam.stream import clean_stream, aclean_stream
+
+for piece in clean_stream(chunk.text for chunk in response):   # any iterable of str
+    print(piece, end="", flush=True)
+
+async for piece in aclean_stream(deltas, profile="dev"):         # any async iterable of str
+    ...
+```
+
+Each piece after the first starts with the line break before it, so a line is shown when it is finished. `StreamCleaner` is the engine under both: `feed(chunk)` returns the text that is ready, `close()` the rest. JavaScript has the same in `@slopdam/core/stream`.
+
 ## Chatty openers
 
 At the `strong` level the rules remove about 80 known openers (`Great news!`, `Heads up:`, `살펴보겠습니다.`, `さて、`). For the ones no list can hold, there is an optional model, [slopdam/chatter-tagger](https://huggingface.co/slopdam/chatter-tagger), for English, Korean, Japanese and Chinese. It runs after the rules, only deletes an opener at the start of a line, and every deletion passes a fixed guard, so a line it is unsure about comes back unchanged. It is off unless you ask for it, and it is a separate install (transformers and torch, about 540 MB for the model on first use).

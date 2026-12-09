@@ -37,7 +37,7 @@ export function pyRstrip(s: string): string {
   return s.replace(new RegExp(`[${PY_SPACE}]+$`, "u"), "");
 }
 
-const LINE_BREAK = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
+export const LINE_BREAK = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
 
 /** Python's str.splitlines(). */
 export function splitlines(s: string): string[] {

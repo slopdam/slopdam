@@ -2,6 +2,11 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Output follows slopdam's spec; see its [GOVERNANCE.md](https://github.com/slopdam/slopdam/blob/main/GOVERNANCE.md) for the output stability policy.
 
+## [Unreleased]
+
+### Added
+- `@slopdam/core/stream` (#85): `cleanStream` cleans an iterable or async iterable of strings one finished line at a time, `cleanTransform` does the same as a web `TransformStream`, and `StreamCleaner` has `feed()` and `close()`. The pieces joined equal `clean()` of the whole text, as in Python's `slopdam.stream`. No output changes.
+
 ## [0.7.0] - 2026-11-29
 
 ### Output changes

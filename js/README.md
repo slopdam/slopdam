@@ -117,6 +117,21 @@ rules: {
 }
 ```
 
+### Streaming
+
+Clean model output while it streams. Each finished line comes out as soon as its line break arrives, and the pieces joined give exactly what `clean()` gives for the whole text. Each piece after the first starts with the line break before it.
+
+```js
+import { cleanStream, cleanTransform } from "@slopdam/core/stream";
+
+for await (const piece of cleanStream(textChunks, { profile: "dev" })) process.stdout.write(piece);
+
+// web streams: a ReadableStream of strings
+response.body.pipeThrough(new TextDecoderStream()).pipeThrough(cleanTransform());
+```
+
+`StreamCleaner` is the engine under both: `feed(chunk)` returns the text that is ready, `close()` the rest.
+
 ### Options
 
 | Option | Values | Default |

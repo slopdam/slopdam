@@ -117,6 +117,21 @@ rules: {
 }
 ```
 
+### 스트리밍
+
+모델 출력이 흘러나오는 동안 정리합니다. 줄이 끝나는 순간 그 줄을 정리해 내보내고, 조각을 모두 이으면 전체 텍스트에 `clean()`을 한 결과와 정확히 같습니다. 첫 조각 다음부터는 앞 줄과의 줄바꿈으로 시작합니다.
+
+```js
+import { cleanStream, cleanTransform } from "@slopdam/core/stream";
+
+for await (const piece of cleanStream(textChunks, { profile: "dev" })) process.stdout.write(piece);
+
+// 웹 스트림: 문자열의 ReadableStream
+response.body.pipeThrough(new TextDecoderStream()).pipeThrough(cleanTransform());
+```
+
+둘 다 `StreamCleaner`로 동작합니다. `feed(chunk)`는 준비된 텍스트를, `close()`는 나머지를 돌려줍니다.
+
 ### 옵션
 
 | 옵션 | 값 | 기본값 |

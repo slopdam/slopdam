@@ -24,7 +24,8 @@
     "pino",
     "winston",
     "eslint",
-    "eslintplugin"
+    "eslintplugin",
+    "streaming"
   ],
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -69,6 +70,16 @@
       "require": {
         "types": "./dist/cjs/eslint.d.ts",
         "default": "./dist/cjs/eslint.js"
+      }
+    },
+    "./stream": {
+      "import": {
+        "types": "./dist/esm/stream.d.ts",
+        "default": "./dist/esm/stream.js"
+      },
+      "require": {
+        "types": "./dist/cjs/stream.d.ts",
+        "default": "./dist/cjs/stream.js"
       }
     },
     "./package.json": "./package.json"
