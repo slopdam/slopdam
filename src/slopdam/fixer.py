@@ -297,3 +297,87 @@ def fix_file(path: str, sanitizer: Sanitizer, scope: str = "log-calls", write: b
         with open(path, "w", encoding="utf-8") as f:
             f.write(new)
     return new, edits
+
+
+# --- verify: a fix may only change the text inside string literals --------------------------
+
+class _BlankStrings(ast.NodeTransformer):
+    def visit_FormattedValue(self, node: ast.FormattedValue) -> ast.AST:
+        node.value = self.visit(node.value)
+        return node  # the format spec ({x:>4}) is code, not message text: keep it
+
+    def visit_JoinedStr(self, node: ast.JoinedStr) -> ast.AST:
+        # Only the {...} parts: a fix may empty a text part, which then leaves the tree.
+        node.values = [self.visit(v) for v in node.values if not isinstance(v, ast.Constant)]
+        return node
+
+    def visit_Constant(self, node: ast.Constant) -> ast.AST:
+        if isinstance(node.value, str):
+            return ast.copy_location(ast.Constant(value="", kind=node.kind), node)
+        return node
+
+
+def _tree_shape(source: str) -> str:
+    return ast.dump(_BlankStrings().visit(ast.parse(source)))
+
+
+def _token_shape(source: str) -> List[Tuple[int, str]]:
+    """Tokens with the bodies of string literals blanked, and the whitespace between tokens."""
+    lines = source.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+
+    def absolute(pos: Pos) -> int:
+        return offsets[pos[0] - 1] + pos[1] if pos[0] <= len(lines) else offsets[-1]
+
+    middle = getattr(tokenize, "FSTRING_MIDDLE", None)
+    out, last_end, depth = [], 0, 0
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        is_middle = middle is not None and tok.type == middle
+        if depth == 0:  # inside a 3.12+ f-string positions are not exact ("{{"); the tree covers it
+            out.append((-1, source[last_end:absolute(tok.start)]))
+        if FSTRING_START is not None and tok.type == FSTRING_START:
+            depth += 1
+        elif FSTRING_END is not None and tok.type == FSTRING_END:
+            depth -= 1
+        if tok.type == tokenize.STRING:
+            m = _PREFIX.match(tok.string)
+            if not m:
+                out.append((tok.type, tok.string))
+            else:
+                # Before 3.12 an f-string is one token: keep its {...} parts, drop the text between.
+                body = tok.string[len(m.group(0)):len(tok.string) - len(m.group(2))]
+                kept = ""
+                if "f" in m.group(1).lower():
+                    cursor = 0
+                    for a, b in _literal_parts(body, True):
+                        kept += body[cursor:a]
+                        cursor = b
+                    kept += body[cursor:]
+                out.append((tok.type, m.group(0) + kept))
+        elif not is_middle:  # f-string text (3.12+) is left out: a fix may empty it
+            out.append((tok.type, tok.string))
+        last_end = absolute(tok.end)
+    return out
+
+
+def verify_fix(before: str, after: str) -> Optional[str]:
+    """Why ``after`` changes more than the text inside string literals of ``before``, or None.
+
+    Checks the syntax trees with string values blanked, then the tokens (comments, names,
+    operators, indentation and the whitespace between them) with string bodies blanked.
+    """
+    try:
+        if _tree_shape(before) != _tree_shape(after):
+            return "the syntax tree changed outside string literals"
+        a, b = _token_shape(before), _token_shape(after)
+    except (SyntaxError, tokenize.TokenError, ValueError) as e:
+        return f"the fixed source does not parse ({e})"
+    if len(a) != len(b):
+        return "the number of tokens changed"
+    for (kind_a, text_a), (kind_b, text_b) in zip(a, b):
+        if (kind_a, text_a) != (kind_b, text_b):
+            what = "whitespace" if kind_a == -1 else tokenize.tok_name.get(kind_a, "token")
+            return f"a {what} outside string literals changed: {text_a!r} -> {text_b!r}"
+    return None
