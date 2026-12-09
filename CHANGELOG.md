@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 - `slopdam mcp`: a Model Context Protocol server over stdio, standard library only (#84). Its `clean` tool returns cleaned text and its `check` tool returns findings (rule ID, line, column, fix) for text or for files and directories, read-only, with the same file walking and scopes as `slopdam check`. Settings come from the project's slopdam.toml or pyproject.toml, then options given before `mcp`, then the tool call. Results carry `structuredContent` for clients on protocol 2025-06-18 or later. No output changes.
 - `python -m slopdam` runs the CLI.
+- `slopdam.stream`: clean text while it streams, one finished line at a time (#85). `clean_stream` takes any iterable of strings, `aclean_stream` an async iterable such as the deltas of a streaming model response, and `StreamCleaner` has `feed()` and `close()`. The pieces joined equal `clean()` of the whole text; tests check every conformance input split at random points and as single characters. No output changes.
 
 ## [1.0.0] - 2026-12-05
 

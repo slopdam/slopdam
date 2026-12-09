@@ -197,6 +197,22 @@ claude mcp add slopdam -- slopdam mcp
 tail -f app.log | slopdam clean
 ```
 
+## 모델 출력 스트리밍
+
+모델 출력이 흘러나오는 동안, 사용자에게 닿기 전에 정리합니다. 줄이 끝나는 순간 그 줄을 정리해 내보내고, 조각을 모두 이으면 전체 텍스트에 `clean()`을 한 결과와 정확히 같습니다.
+
+```python
+from slopdam.stream import clean_stream, aclean_stream
+
+for piece in clean_stream(chunk.text for chunk in response):   # 문자열을 내는 아무 이터러블
+    print(piece, end="", flush=True)
+
+async for piece in aclean_stream(deltas, profile="dev"):         # 문자열을 내는 아무 비동기 이터러블
+    ...
+```
+
+첫 조각 다음부터는 앞 줄과의 줄바꿈으로 시작하므로, 줄은 끝나는 대로 보입니다. 둘 다 `StreamCleaner`로 동작합니다. `feed(chunk)`는 준비된 텍스트를, `close()`는 나머지를 돌려줍니다. JavaScript에는 `@slopdam/core/stream`에 같은 기능이 있습니다.
+
 ## 인사말
 
 `strong` 단계에서는 규칙이 알려진 인사말 약 80개(`Great news!`, `Heads up:`, `살펴보겠습니다.`, `さて、`)를 지웁니다. 목록에 담을 수 없는 인사말은 선택 사항인 모델 [slopdam/chatter-tagger](https://huggingface.co/slopdam/chatter-tagger)가 맡습니다. 영어, 한국어, 일본어, 중국어를 지원합니다. 규칙 다음에 돌고, 줄 맨 앞의 인사말을 지우기만 하며, 지울 때마다 정해진 가드를 통과해야 하므로 확실하지 않은 줄은 그대로 돌아옵니다. 요청할 때만 켜지고 따로 설치합니다(transformers와 torch, 처음 쓸 때 모델 약 540 MB).
