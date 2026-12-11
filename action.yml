@@ -21,6 +21,9 @@ inputs:
   args:
     description: Extra options placed before the check command, such as "--disable tone --level strong"
     default: ""
+  summary:
+    description: "true: also add slopdam report (traces per 1,000 lines, by rule and by folder) to the job summary"
+    default: "false"
 
 runs:
   using: composite
@@ -31,6 +34,22 @@ runs:
     - name: Install slopdam
       shell: bash
       run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Write slopdam report to the job summary
+      if: inputs.summary == 'true'
+      shell: bash
+      env:
+        SLOPDAM_PATHS: ${{ inputs.paths }}
+        SLOPDAM_PROFILE: ${{ inputs.profile }}
+        SLOPDAM_SCOPE: ${{ inputs.scope }}
+        SLOPDAM_ARGS: ${{ inputs.args }}
+      run: |
+        opts=()
+        [ -n "$SLOPDAM_PROFILE" ] && opts+=(--profile "$SLOPDAM_PROFILE")
+        report=(--format markdown)
+        [ -n "$SLOPDAM_SCOPE" ] && report+=(--scope "$SLOPDAM_SCOPE")
+        read -r -a extra <<< "$SLOPDAM_ARGS"
+        read -r -a paths <<< "$SLOPDAM_PATHS"
+        slopdam "${opts[@]}" "${extra[@]}" report "${report[@]}" "${paths[@]}" >> "$GITHUB_STEP_SUMMARY"
     - name: Run slopdam check
       shell: bash
       env:

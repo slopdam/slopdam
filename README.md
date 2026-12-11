@@ -126,6 +126,29 @@ In a directory, `check` and `fix` skip what git ignores, build and cache folders
 
 To skip a line, add `# slopdam: ignore`, or `# slopdam: ignore[emoji]` to skip one rule group.
 
+## Report
+
+`slopdam report` counts the traces in a codebase per 1,000 lines, by rule and by folder, so you can see where they are and whether the number goes down. It uses the same files, scopes and settings as `check`, and always exits `0`.
+
+```bash
+slopdam report src/                      # text
+slopdam report --format json src/        # for scripts and dashboards
+slopdam report --format markdown src/ >> "$GITHUB_STEP_SUMMARY"
+slopdam report --depth 1 src/            # group by fewer folder levels (default 2, 0: full path)
+```
+
+```
+slopdam report: 42 file(s), 6,310 lines, 18 finding(s), 2.85 per 1,000 lines
+profile=reader level=basic scope=log-calls
+
+By rule
+  rule              findings  per 1,000
+  emoji.pictograph        11       1.74
+  dash.run                 7       1.11
+```
+
+It counts findings; it does not give a score or a grade. Whether code or text is correct or good is for tests, review and other linters.
+
 ## Configuration
 
 slopdam reads `slopdam.toml`, or the `[tool.slopdam]` table in `pyproject.toml`. Command line options take precedence.
@@ -157,6 +180,7 @@ GitHub Actions, with findings shown as annotations on the pull request ([slopdam
 - uses: slopdam/slopdam@v1.0.0
   with:
     paths: src/
+    summary: "true"   # optional: add slopdam report to the job summary
 ```
 
 `slopdam check --format` also writes `json`, `github` (workflow annotations) and `sarif` (GitHub code scanning and other SARIF viewers).

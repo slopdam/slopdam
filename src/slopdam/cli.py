@@ -3,6 +3,7 @@
 
     slopdam check [PATH ...]   report rule hits, exit 1 if any (- reads stdin)
     slopdam fix [PATH ...]     rewrite string literals in Python files (--diff to preview, --verify to check)
+    slopdam report [PATH ...]  traces per 1,000 lines, by rule and by folder (text, json, markdown)
     slopdam clean              read stdin, write cleaned text to stdout (--chatter: also the opener model)
     slopdam mcp                serve clean and check to agents over the Model Context Protocol (stdio)
 
@@ -136,20 +137,29 @@ def _hits(path: str, text: str, sanitizer: Sanitizer, scope: str) -> list:
     return list(_line_hits(text, sanitizer, "all" if scope == "all" else "log-calls", path))
 
 
-def check(args: argparse.Namespace) -> int:
-    cfg = _resolve(args)
-    sanitizer = _sanitizer(cfg)
-    results = []
+def _collect(args: argparse.Namespace, cfg: Config, sanitizer: Sanitizer):
+    """(path, line, col, rule, text, fix) of every finding, and (path, lines) of every text read."""
+    results, scanned = [], []
     if args.paths == ["-"]:
         # Without a file name stdin is plain text, so every line counts.
         name = args.stdin_filename or "<stdin>"
         scope = cfg.scope if args.stdin_filename else "all"
-        results += [(name, *h) for h in _hits(name, sys.stdin.read(), sanitizer, scope)]
+        text = sys.stdin.read()
+        scanned.append((name, len(text.splitlines())))
+        results += [(name, *h) for h in _hits(name, text, sanitizer, scope)]
     else:
         for path in iter_files(args.paths, cfg):
             text = _read(path)
             if text is not None:
+                scanned.append((path, len(text.splitlines())))
                 results += [(path, *h) for h in _hits(path, text, sanitizer, cfg.scope)]
+    return results, scanned
+
+
+def check(args: argparse.Namespace) -> int:
+    cfg = _resolve(args)
+    sanitizer = _sanitizer(cfg)
+    results, _ = _collect(args, cfg, sanitizer)
 
     if args.format == "json":
         json.dump([{"path": p, "line": n, "col": c, "rule": r, "text": t, "fix": x} for p, n, c, r, t, x in results],
@@ -281,6 +291,23 @@ def clean(args: argparse.Namespace) -> int:
     return 0
 
 
+def report(args: argparse.Namespace) -> int:
+    from . import report as rep
+
+    cfg = _resolve(args)
+    results, scanned = _collect(args, cfg, _sanitizer(cfg))
+    data = rep.build(scanned, [(r[0], r[3]) for r in results], depth=args.depth,
+                     settings={"profile": cfg.profile, "level": cfg.level, "scope": cfg.scope})
+    if args.format == "json":
+        json.dump(data, sys.stdout, ensure_ascii=False, indent=2)
+        print()
+    elif args.format == "markdown":
+        sys.stdout.write(rep.to_markdown(data))
+    else:
+        sys.stdout.write(rep.to_text(data))
+    return 0
+
+
 def mcp(args: argparse.Namespace) -> int:
     from .mcp import serve
 
@@ -318,6 +345,16 @@ def main(argv: list = None) -> int:
     p_clean.add_argument("--chatter", action="store_true",
                          help='also remove chatty openers with the slopdam/chatter-tagger model (pip install "slopdam[chatter]")')
     p_clean.set_defaults(func=clean)
+
+    p_report = sub.add_parser("report", help="count traces per 1,000 lines, by rule and by folder (no score)")
+    p_report.add_argument("paths", nargs="*", default=["."], help="files or directories, or - to read stdin")
+    p_report.add_argument("--stdin-filename", metavar="NAME", help="with -, count stdin as if it were this file")
+    p_report.add_argument("--scope", choices=SCOPES, help="log-calls (default), strings (Python literals), all (every line)")
+    p_report.add_argument("--all", action="store_true", help="same as --scope all")
+    p_report.add_argument("--depth", type=int, default=2, metavar="N", help="folder parts to group by (default 2, 0: full path)")
+    p_report.add_argument("--format", choices=("text", "json", "markdown"), default="text",
+                          help="markdown: for $GITHUB_STEP_SUMMARY or a pull request comment")
+    p_report.set_defaults(func=report)
 
     p_mcp = sub.add_parser("mcp", help="serve clean and check to agents over the Model Context Protocol (stdio)")
     p_mcp.set_defaults(func=mcp)
