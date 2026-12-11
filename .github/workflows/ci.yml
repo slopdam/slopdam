@@ -36,6 +36,7 @@ jobs:
       - uses: ./
         with:
           paths: src/
+          summary: "true"
 
   bench:
     # Timing of clean() on typical log lines, shown in the job summary. Informational, never fails.

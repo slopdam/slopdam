@@ -126,6 +126,29 @@ Python 파일은 문법 트리로 읽기 때문에 문자열이 정확히 어디
 
 특정 줄을 건너뛰려면 `# slopdam: ignore`를, 규칙 군 하나만 건너뛰려면 `# slopdam: ignore[emoji]`를 붙입니다.
 
+## 리포트
+
+`slopdam report`는 코드베이스의 흔적을 1,000줄당 개수로, 규칙별, 폴더별로 셉니다. 흔적이 어디에 있는지, 그 수가 줄어드는지를 볼 수 있습니다. `check`와 같은 파일, 범위, 설정을 쓰고, 언제나 `0`으로 끝납니다.
+
+```bash
+slopdam report src/                      # 텍스트
+slopdam report --format json src/        # 스크립트와 대시보드용
+slopdam report --format markdown src/ >> "$GITHUB_STEP_SUMMARY"
+slopdam report --depth 1 src/            # 폴더를 더 얕게 묶기(기본 2, 0: 전체 경로)
+```
+
+```
+slopdam report: 42 file(s), 6,310 lines, 18 finding(s), 2.85 per 1,000 lines
+profile=reader level=basic scope=log-calls
+
+By rule
+  rule              findings  per 1,000
+  emoji.pictograph        11       1.74
+  dash.run                 7       1.11
+```
+
+발견 수를 셀 뿐, 점수나 등급은 매기지 않습니다. 코드나 글이 맞는지, 좋은지는 테스트와 리뷰, 다른 린터가 판단할 일입니다.
+
 ## 설정
 
 `slopdam.toml` 또는 `pyproject.toml`의 `[tool.slopdam]` 표를 읽습니다. 명령줄 옵션이 우선합니다.
@@ -157,6 +180,7 @@ GitHub Actions에서는 발견한 흔적을 PR에 주석(annotation)으로 표�
 - uses: slopdam/slopdam@v1.0.0
   with:
     paths: src/
+    summary: "true"   # 선택: 작업 요약에 slopdam report 추가
 ```
 
 `slopdam check --format`은 `json`, `github`(워크플로 주석), `sarif`(GitHub 코드 스캐닝 등 SARIF 뷰어)로도 출력합니다.
