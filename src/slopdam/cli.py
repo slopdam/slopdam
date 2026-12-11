@@ -2,12 +2,13 @@
 """Command line entry point.
 
     slopdam check [PATH ...]   report rule hits, exit 1 if any (- reads stdin)
-    slopdam fix [PATH ...]     rewrite string literals in Python files (--diff to preview)
+    slopdam fix [PATH ...]     rewrite string literals in Python files (--diff to preview, --verify to check)
     slopdam clean              read stdin, write cleaned text to stdout (--chatter: also the opener model)
     slopdam mcp                serve clean and check to agents over the Model Context Protocol (stdio)
 
 Settings come from slopdam.toml or [tool.slopdam] in pyproject.toml (see config.py);
-command line options win over the file. Exit codes: 0 clean, 1 findings, 2 usage or config error.
+command line options win over the file. Exit codes: 0 clean, 1 findings, 2 usage or config error,
+3 fix --verify left a file alone.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ import sys
 from typing import Iterator
 
 from .config import SCOPES, Config, ConfigError, config_from_env, load_config
-from .fixer import fix_source
+from .fixer import fix_source, verify_fix
 from . import __version__
 from .rules import DASH_INLINE, LEVELS, PROFILES, RULES, Sanitizer
 
@@ -216,7 +217,7 @@ def fix(args: argparse.Namespace) -> int:
     cfg = _resolve(args)
     sanitizer = _sanitizer(cfg)
     scope = "strings" if cfg.scope == "all" else cfg.scope
-    changed_files, changed, skipped = 0, 0, 0
+    changed_files, changed, skipped, refused = 0, 0, 0, 0
     for path in iter_files(args.paths, cfg):
         if not path.endswith(".py"):
             skipped += 1
@@ -232,6 +233,12 @@ def fix(args: argparse.Namespace) -> int:
         applied = [e for e in edits if e.after is not None]
         if new == text:
             continue
+        if args.verify:
+            reason = verify_fix(text, new)
+            if reason:
+                refused += 1
+                print(f"{path}: not fixed, {reason}", file=sys.stderr)
+                continue
         changed_files += 1
         changed += len(applied)
         if args.diff:
@@ -244,7 +251,11 @@ def fix(args: argparse.Namespace) -> int:
                 print(f"{path}:{e.line}:{e.col}: {e.rule_id} {e.before!r} -> {e.after!r}")
     verb = "would fix" if args.diff else "fixed"
     note = f", {skipped} non-Python file(s) skipped" if skipped else ""
+    if refused:
+        note += f", {refused} file(s) refused by --verify"
     print(f"{verb} {changed} issue(s) in {changed_files} file(s){note}", file=sys.stderr)
+    if refused:
+        return 3
     return 1 if args.diff and changed_files else 0
 
 
@@ -299,6 +310,8 @@ def main(argv: list = None) -> int:
     p_fix.add_argument("paths", nargs="*", default=["."])
     p_fix.add_argument("--scope", choices=("log-calls", "strings"), help="log-calls (default) or every non-docstring string")
     p_fix.add_argument("--diff", action="store_true", help="print a diff instead of writing; exit 1 if anything would change")
+    p_fix.add_argument("--verify", action="store_true",
+                       help="leave a file alone if the fix would change anything but the text inside string literals; exit 3 if any")
     p_fix.set_defaults(func=fix)
 
     p_clean = sub.add_parser("clean", help="clean stdin to stdout")

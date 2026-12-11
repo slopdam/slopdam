@@ -108,6 +108,7 @@ slopdam check src/                # report traces in log and print calls; exit 1
 slopdam --profile dev check src/  # suggestions in the dev style
 slopdam fix --diff src/           # preview fixes to Python string literals
 slopdam fix src/                  # apply them
+slopdam fix --verify src/         # apply them, proving nothing else changed
 git diff | slopdam check -        # check text from stdin
 cat app.py | slopdam check --stdin-filename app.py -   # stdin, checked like that file
 ```
@@ -118,6 +119,8 @@ src/sync.py:8:25: dash.run 'ㅡ' -> ': '
 ```
 
 Python files are read through the syntax tree, so slopdam knows exactly where each string starts and ends. `slopdam fix` changes only the literal text: quotes, prefixes, escape sequences, f-string expressions and placeholders such as `%s` stay as they are, and nothing is written unless the result compiles. Strings inside the message count too: both sides of `+`, `%` and `.format()`, both branches of `a if c else b`, and the arguments of a translation helper such as `tr(...)` or `_(...)`. Other languages are checked line by line, template literals (`` `...${x}...` ``) included.
+
+With `--verify`, each fixed file is checked before it is written: the syntax tree with string values blanked, and every token outside string literals (names, operators, comments, indentation and the whitespace between them) must be the same as before. A file that fails is left alone and reported with the reason, and the command exits with `3`. Use it when `fix` runs unattended, in CI or from an agent.
 
 In a directory, `check` and `fix` skip what git ignores, build and cache folders (`node_modules`, `dist`, `.next`, `coverage`, ...) and minified files.
 
@@ -158,7 +161,7 @@ GitHub Actions, with findings shown as annotations on the pull request ([slopdam
 
 `slopdam check --format` also writes `json`, `github` (workflow annotations) and `sarif` (GitHub code scanning and other SARIF viewers).
 
-Exit codes: `0` clean, `1` traces found (or `fix --diff` has changes), `2` usage or configuration error.
+Exit codes: `0` clean, `1` traces found (or `fix --diff` has changes), `2` usage or configuration error, `3` `fix --verify` left a file alone.
 
 ## Claude Code
 

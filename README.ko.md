@@ -108,6 +108,7 @@ slopdam check src/                # 로그와 print 호출의 흔적을 알림. 
 slopdam --profile dev check src/  # 수정안을 dev 방식으로
 slopdam fix --diff src/           # Python 문자열 리터럴 수정 미리 보기
 slopdam fix src/                  # 실제로 고치기
+slopdam fix --verify src/         # 고치되, 다른 것은 바뀌지 않았음을 확인
 git diff | slopdam check -        # 표준 입력의 텍스트 검사
 cat app.py | slopdam check --stdin-filename app.py -   # 표준 입력을 그 파일처럼 검사
 ```
@@ -118,6 +119,8 @@ src/sync.py:8:25: dash.run 'ㅡ' -> ': '
 ```
 
 Python 파일은 문법 트리로 읽기 때문에 문자열이 정확히 어디서 시작하고 끝나는지 압니다. `slopdam fix`는 문자열 내용만 고칩니다. 따옴표, 접두어, 이스케이프, f-string 표현식, `%s` 같은 서식 자리는 그대로 두고, 결과가 컴파일되지 않으면 파일을 쓰지 않습니다. 메시지에 들어가는 안쪽 문자열도 검사합니다. `+`, `%`, `.format()`의 양쪽, `a if c else b`의 두 갈래, `tr(...)`이나 `_(...)` 같은 번역 함수의 인자입니다. 다른 언어는 줄 단위로 검사하며, 템플릿 리터럴(`` `...${x}...` ``)도 포함합니다.
+
+`--verify`를 주면 고친 파일을 쓰기 전에 확인합니다. 문자열 값을 비운 문법 트리, 그리고 문자열 리터럴 밖의 모든 토큰(이름, 연산자, 주석, 들여쓰기와 그 사이의 공백)이 고치기 전과 같아야 합니다. 통과하지 못한 파일은 건드리지 않고 이유와 함께 알리며, 명령은 `3`으로 끝납니다. CI나 에이전트처럼 사람이 지켜보지 않는 곳에서 `fix`를 돌릴 때 쓰십시오.
 
 디렉터리를 검사할 때는 git이 무시하는 파일, 빌드와 캐시 폴더(`node_modules`, `dist`, `.next`, `coverage` 등), 압축된 파일은 건너뜁니다.
 
@@ -158,7 +161,7 @@ GitHub Actions에서는 발견한 흔적을 PR에 주석(annotation)으로 표�
 
 `slopdam check --format`은 `json`, `github`(워크플로 주석), `sarif`(GitHub 코드 스캐닝 등 SARIF 뷰어)로도 출력합니다.
 
-종료 코드: `0` 깨끗함, `1` 흔적 발견(`fix --diff`에서는 바뀔 내용 있음), `2` 옵션이나 설정 오류.
+종료 코드: `0` 깨끗함, `1` 흔적 발견(`fix --diff`에서는 바뀔 내용 있음), `2` 옵션이나 설정 오류, `3` `fix --verify`가 파일을 고치지 않음.
 
 ## Claude Code
 
