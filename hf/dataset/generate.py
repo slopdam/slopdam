@@ -4,8 +4,8 @@
     python hf/dataset/generate.py                 # writes hf/dataset/out/
     python hf/dataset/generate.py --rows 200 --check   # small run, checks determinism
 
-Every row is a log or console message written for this dataset (English, Korean, Japanese or
-Chinese), with
+Every row is a log or console message written for this dataset (English, Korean, Japanese,
+Chinese or Spanish), with
 AI-style traces injected on purpose: em dashes and the Hangul ㅡ, emoji, markdown, curly quotes,
 separators and so on. The labels (`reader`, `dev`, `findings`) come from the slopdam engine in
 this repository, so they are exactly what slopdam outputs, not human judgments. The same seed
@@ -115,11 +115,34 @@ ZH = [
     "{name}的锁已释放", "{m}个测试中有{i}个失败", "已从{url}获取数据", "计划任务：{n}个", "{name}连接池已满",
     "已导出{n}行到CSV", "{name}开始维护",
 ]
-TEMPLATES = {"en": EN, "ko": KO, "ja": JA, "zh": ZH}
-LANGS = (("en", 0.3), ("ko", 0.3), ("ja", 0.2), ("zh", 0.2))  # share of rows
-COUNTER = {"en": "", "ko": "건", "ja": "件", "zh": "条"}  # after a count in parentheses
-QUOTES = {"en": "“”", "ko": "‘’", "ja": "“”", "zh": "“”"}
+ES = [
+    "Se guardaron {n} filas en {name}", "Se sincronizaron {n} registros desde {name}", "{name} desplegado en producción",
+    "Falló la subida de {path}", "Reintentando la conexión con {name} en {n}s", "Caché de {name} precargada",
+    "Lote {i} de {m} procesado", "El usuario {name} inició sesión", "Pago {name} confirmado", "Tarea {name} terminada",
+    "Uso de disco en {name}: {pct}%", "Se migraron {n} tablas", "La petición a {url} agotó el tiempo",
+    "Configuración leída de {path}", "Se indexaron {n} documentos", "Cola {name} vaciada", "Respaldo de {name} completado",
+    "Claves de {name} rotadas", "{name} escalado a {n} réplicas", "Validación superada para {name}",
+    "Se omitieron {n} filas duplicadas", "Reporte de {a}-{b} exportado", "Límite de peticiones alcanzado: {kv}",
+    "Comprobación de salud correcta en {name}", "Se compilaron {n} módulos", "{name} revertido", "Escuchando en el puerto {port}",
+    "Build {ver} superado en {ms}ms", "Pruebas superadas: {i} de {m}", "{n} pruebas fallaron en {name}",
+    "Versión {ver} publicada en el registro", "Rama {branch} fusionada", "Rama {branch} creada",
+    "Época {n} terminada, pérdida {loss}", "Punto de control guardado en {path}", "Modelo {name} cargado en {ms}ms",
+    "Se evaluaron {n} muestras, precisión {pct}%", "El pool de conexiones de {name} está lleno",
+    "Consulta lenta en {name}: {ms}ms", "Webhook entregado a {url}", "Correo enviado a {n} destinatarios",
+    "Token renovado para {name}", "Inicio de sesión fallido para {name}: {kv}", "El certificado de {name} vence en {n} días",
+    "{name} reiniciado tras {n} caídas", "Memoria en {name}: {n}MB", "Se descargaron {n} archivos de {url}",
+    "Se leyeron {n} líneas de {path}", "Se escribieron {n} bytes en {path}", "Se borraron {n} archivos temporales",
+    "Flag {name} activado", "Tarea programada {name} iniciada", "Pedido {n} enviado", "Reembolso del pedido {n} emitido",
+    "Factura {n} generada para {name}", "Notificación en cola para {name}", "La sesión de {name} expiró",
+    "Intento {i} de {m} para {name}", "Bloqueo adquirido en {name}", "Instantánea de {name} creada",
+    "La réplica {name} va {n}s por detrás", "Índice de {name} reconstruido en {ms}ms", "Esquema en la versión {ver}",
+]
+TEMPLATES = {"en": EN, "ko": KO, "ja": JA, "zh": ZH, "es": ES}
+LANGS = (("en", 0.25), ("ko", 0.25), ("ja", 0.15), ("zh", 0.15), ("es", 0.2))  # share of rows
+COUNTER = {"en": "", "ko": "건", "ja": "件", "zh": "条", "es": ""}  # after a count in parentheses
+QUOTES = {"en": "“”", "ko": "‘’", "ja": "“”", "zh": "“”", "es": "“”"}
 CJK = {"ja", "zh"}  # full-width punctuation is correct here, and openers and fillers often run straight into the message
+LATIN_CASE = {"en", "es"}  # a message after an opener such as "Great," may start in lower case
 SPLITS = ("train", "validation", "test")
 HELD_OUT = 5  # template i goes to the test split when i % HELD_OUT == HELD_OUT - 1
 TAILS = {
@@ -127,6 +150,8 @@ TAILS = {
     "ko": ["완료", "문제 없음", "오류 없음", "자세한 내용 확인", "다음 단계 대기 중", "재시도 예약됨", "대시보드 확인"],
     "ja": ["完了", "問題なし", "エラーなし", "詳細を確認", "次のステップ待ち", "再試行を予約済み", "ダッシュボードを確認"],
     "zh": ["完成", "一切正常", "没有错误", "查看详情", "下一步已排队", "已安排重试", "请查看仪表盘"],
+    "es": ["completado", "sin errores", "todo en orden", "consulta los detalles", "siguiente paso en cola", "reintento programado",
+           "revisa el panel"],
 }
 NAMES = ["orders", "users-db", "billing", "api-gateway", "k8s-node-01", "search", "auth", "reports", "inventory",
          "worker-3", "payments", "cdn", "mailer", "etl", "analytics", "session-store", "jobs", "ledger", "media",
@@ -166,6 +191,11 @@ CHATTY = {
     "zh": ["好的，", "好消息！", "总结一下：", "简单来说，", "那么，", "看起来，", "搞定！", "如你所见，", "需要注意：",
            "顺便说一下，", "总之，", "结果是：", "让我们看看。", "我来试试。", "没问题！", "汇报一下：", "嗯，", "其实，",
            "综上所述，", "值得一提的是，", "好了，", "来看看结果：", "收到。"],
+    "es": ["¡Excelente!", "¡Fantástico!", "¡Lo logramos!", "¡Ya está!", "¡Eso es!", "¡Viva!", "¡Hurra!", "¡Claro!",
+           "Claro,", "Entonces,", "Así que,", "Por cierto,", "Aquí tienes:", "Te comento:", "Novedades:",
+           "Una actualización rápida:", "Para resumir,", "En conclusión,", "Por suerte,",
+           "Afortunadamente,", "¡Vaya!", "¡Bingo!", "Vamos allá:", "Ya ves,", "Recapitulando,",
+           "Primero,", "Ahora,", "Sinceramente,", "Básicamente,", "La verdad,", "¡Menuda alegría!"],
 }
 # More training openers, built from parts so the model sees many shapes rather than one list. No
 # word here appears in CHATTY_TEST, LOOKALIKE_TEST or hf/model/handwritten2.jsonl.
@@ -188,6 +218,16 @@ _ZH_WORDS = ["太好了", "真棒", "很好", "不错", "厉害", "漂亮", "成
              "棒极了", "耶", "哈哈"]
 _ZH_CONNECTIVES = ["首先", "接下来", "然后", "最后", "因此", "所以", "另外", "此外", "总的来说", "换句话说", "与此同时",
                    "回顾一下", "综合来看", "具体来说"]
+_ES_WORDS = ["Excelente", "Fantástico", "Magnífico", "Maravilloso", "Increíble", "Espléndido", "Fenomenal", "Chévere",
+             "Éxito", "Hurra", "Viva", "Vaya", "Bingo", "Ajá", "Eureka", "Claro", "Exacto", "Correcto", "Impresionante",
+             "Brillante", "Sensacional"]
+_ES_PHRASES = ["Aquí está el {x}:", "Un {x} rápido:", "Breve {x}:", "El {x}:", "Último {x}:", "Pequeño {x}:"]
+_ES_NOUNS = ["balance", "repaso", "parte", "reporte", "recuento", "panorama", "avance"]
+_ES_CONNECTIVES = ["En conclusión", "En síntesis", "Resumiendo", "Para resumir", "Por cierto", "Básicamente",
+                   "Sinceramente", "Afortunadamente", "Por suerte", "Primero", "Ahora", "Entonces", "Así que", "Además",
+                   "Al final", "Por último", "Ya ves", "Recapitulando", "Por lo visto"]
+CHATTY["es"] += ([f"¡{w}!" for w in _ES_WORDS] + [w + p for w in _ES_WORDS for p in (",", ":", ".")]
+                 + [t.format(x=n) for t in _ES_PHRASES for n in _ES_NOUNS] + [c + "," for c in _ES_CONNECTIVES])
 CHATTY["ja"] += [w + p for w in _JA_WORDS for p in ("！", "。", "：")] + [c + "、" for c in _JA_CONNECTIVES]
 CHATTY["zh"] += [w + p for w in _ZH_WORDS for p in ("！", "。", "：")] + [c + "，" for c in _ZH_CONNECTIVES]
 CHATTY["en"] += [w + p for w in _EN_WORDS for p in ("!", ",", ":", ".")] + [
@@ -204,6 +244,8 @@ CHATTY_TEST = {
            "以上を踏まえると、", "ご安心ください。", "さあ、"],
     "zh": ["哇！", "告诉你个好消息：", "长话短说，", "说实话，", "瞧！", "恭喜！", "一句话总结：", "大功告成！", "放心吧，",
            "重点来了："],
+    "es": ["¡Enhorabuena!", "¡Felicidades!", "Oye,", "Fíjate:", "Atención:", "¡Toma ya!", "Les comento:",
+           "Manos a la obra:", "Sin más,", "Para que lo sepas,"],
 }
 # Lines that start with a word that only looks like an opener. They are hard negatives: nothing
 # in them may be removed. As with the openers, the *_TEST list only appears in the test split.
@@ -219,6 +261,11 @@ LOOKALIKE = {
            "알림 설정 {n}건 갱신", "먼저 온 요청 {n}건 처리", "확인 버튼 클릭 {n}건", "요약 리포트 {n}건 생성",
            "완료율 {pct}%", "기쁨 스티커 {n}개 판매", "그럼블 서비스 응답 코드 {code}", "멋 쇼핑몰 주문 {n}건 동기화",
            "다행정 구역 데이터 {n}건 갱신", "여기어때 연동 토큰 갱신", "자바 힙 사용량 {pct}%"],
+    "es": ["Excelente-db respondió con el código {code}", "Claro-sync procesó {n} filas", "Vaya-cli terminó con código {code}",
+           "Bingo.png subido a {path}", "Primero de la cola: pedido {n}", "Ahora mismo hay {n} conexiones activas",
+           "Exacto-api devolvió {code}", "Correcto el checksum de {name}", "Entonces-worker reinició {n} veces",
+           "Increíble-cdn sirvió {n} archivos", "Fenomenal tier al {pct}%", "Además de {name}, se sincronizaron {n} registros",
+           "Éxito de la réplica {name}: {pct}%", "Eureka-search indexó {n} documentos"],
     "ja": ["まとめ記事を{n}件バックアップしました", "要約レポートを{n}件生成しました", "確認ボタンのクリック数：{n}",
            "結果テーブルに{n}行を追加しました", "次回実行は{n}秒後です", "最終ジョブ{name}を再実行しました",
            "結論フィールドが空です（{name}）", "はいいいえ形式の質問を{n}件集計しました", "朗読音声を{n}件変換しました",
@@ -236,6 +283,8 @@ LOOKALIKE_TEST = {
            "実行時間：{ms}ms", "なんとか認証の応答コード：{code}", "お疲れ度スコアを{n}件計算しました"],
     "zh": ["哇哈哈订单已同步{n}笔", "恭喜发财红包已发放{n}个", "说明书已上传{n}份", "长连接已断开{n}个",
            "瞧瞧服务返回码：{code}", "放心贷申请已审核{n}笔"],
+    "es": ["Enhorabuena-app instalada en la versión {ver}", "Felicidades.png subido a {path}", "Oye-service devolvió el código {code}",
+           "Atención al cliente: {n} tickets abiertos", "Sin más reintentos para {name}", "Toma de datos de {name} terminada"],
 }
 # Japanese and Chinese logs often lead with a label ("状態：", "耗时："). It ends in "：" like many
 # openers, but it is content and must stay. Test labels again only appear in the test split.
@@ -245,15 +294,24 @@ LABELS = {
     "zh": ["状态", "耗时", "数量", "对象", "原因", "目标", "剩余", "平均", "合计", "总计", "最大", "结果", "详情", "类型",
            "期限", "负责人"],
 }
-LABELS_TEST = {"ja": ["送信元", "経過時間", "優先度", "宛先"], "zh": ["来源", "经过时间", "优先级", "接收方"]}
+LABELS["es"] = ["Duración", "Origen", "Destino", "Causa", "Resultado", "Prioridad", "Tipo", "Pendientes", "Promedio",
+                "Máximo", "Detalle", "Responsable", "Plazo", "Intentos", "Región", "Código",
+                "Usuario", "Cliente", "Archivo", "Ruta", "Puerto", "Versión", "Rama", "Entorno", "Memoria",
+                "Disco", "Tamaño", "Fecha", "Hora", "Inicio", "Salida", "Entrada", "Mensaje", "Nodo", "Cola",
+                "Lote", "Fuente", "Modo", "Umbral", "Límite", "Progreso", "Latencia", "Proveedor", "Cuenta"]
+LABELS_TEST = {"ja": ["送信元", "経過時間", "優先度", "宛先"], "zh": ["来源", "经过时间", "优先级", "接收方"],
+               "es": ["Tiempo", "Remitente", "Nivel", "Servidor"]}
+LABEL_SEP = {"ja": "：", "zh": "：", "es": ": "}  # Spanish labels end in an ASCII colon, like many Spanish openers
 LABEL_VALUES = ["{n}", "{ms}ms", "{name}", "{pct}%", "{code}", "{ver}", "OK", "NG"]
 
 # Filler adverbs. Korean ones in the rule list are removed at the strong level; the others have no rule.
 FILLER = {"ko": ["성공적으로 ", "완벽하게 ", "무사히 ", "깔끔하게 "], "en": ["Successfully ", "Seamlessly "],
-          "ja": ["無事に", "見事に", "スムーズに"], "zh": ["顺利地", "完美地", "轻松地"]}
-FILLER_TEST = {"ko": ["드디어 ", "순조롭게 "], "en": ["Finally "], "ja": ["きれいに", "あっさり"], "zh": ["圆满地"]}
+          "ja": ["無事に", "見事に", "スムーズに"], "zh": ["顺利地", "完美地", "轻松地"], "es": ["Exitosamente ", "Correctamente "]}
+FILLER_TEST = {"ko": ["드디어 ", "순조롭게 "], "en": ["Finally "], "ja": ["きれいに", "あっさり"], "zh": ["圆满地"],
+               "es": ["Sin problemas "]}
 BLOCK_TITLES = {"en": ["## Summary", "### Results", "**Status**", "## Done"], "ko": ["## 요약", "### 결과", "**상태**", "## 완료"],
-                "ja": ["## まとめ", "### 結果", "**ステータス**", "## 完了"], "zh": ["## 总结", "### 结果", "**状态**", "## 完成"]}
+                "ja": ["## まとめ", "### 結果", "**ステータス**", "## 完了"], "zh": ["## 总结", "### 结果", "**状态**", "## 完成"],
+                "es": ["## Balance", "### Resultados", "**Situación**", "## Completado"]}
 
 KINDS = ["status_emoji", "pictograph", "bold", "inline_dash", "range_dash", "separator", "heading", "bullet",
          "curly_quotes", "ellipsis", "arrow", "fullwidth", "invisible", "nbsp", "exclaim", "filler", "chatty",
@@ -300,16 +358,16 @@ def line(rng: random.Random, lang: str, pool: dict, roll: float, inline: bool = 
         kinds.remove("bullet")  # "• # text" is not something anyone writes
     # A range like 2024-2025 gets an en or em dash only when that trace is injected.
     base = fill(rng, template, rng.choice(["–", "—", "ㅡ"]) if "range_dash" in kinds else "-")
-    if lang in CJK and rng.random() < 0.15:
-        base = f"{rng.choice(pool['labels'])}：{base}"  # an opener may come before a label
+    if lang in LABEL_SEP and rng.random() < 0.15:
+        base = f"{rng.choice(pool['labels'])}{LABEL_SEP[lang]}{base}"  # an opener may come before a label
     tail = rng.choice(TAILS[lang])
     tid = f"{lang}-{templates[tid][0]:03d}"
     if roll < 0.15:  # clean message: nothing to change
         return {"lang": lang, "template_id": tid, "input": base, "kept": base, "injected": []}
     if roll < 0.25:  # hard negative: looks risky, must not change
         text = hard_negative(rng, base) if rng.random() < 0.6 else fill(rng, rng.choice(pool["lookalike"]))
-        if lang in CJK and rng.random() < 0.4:
-            text = f"{rng.choice(pool['labels'])}：" + fill(rng, rng.choice(LABEL_VALUES))
+        if lang in LABEL_SEP and rng.random() < 0.4:
+            text = f"{rng.choice(pool['labels'])}{LABEL_SEP[lang]}" + fill(rng, rng.choice(LABEL_VALUES))
         if READER.clean(text) != text:
             text = f"{base} --dry-run {rng.choice(KVS)}"
         return {"lang": lang, "template_id": tid, "input": text, "kept": text, "injected": []}
@@ -355,10 +413,10 @@ def line(rng: random.Random, lang: str, pool: dict, roll: float, inline: bool = 
             if not kinds:
                 kinds.append("pictograph")
     if "exclaim" in kinds:
-        both(lambda s: s + ("!" if lang == "en" else "!!"))
+        both(lambda s: s + ("!" if lang in LATIN_CASE else "!!"))
     if "filler" in kinds:
         f = rng.choice(pool["filler"])
-        if lang != "en":
+        if lang not in LATIN_CASE:
             t[0] = f + t[0]
         elif t[0][:1].isupper() and t[0][1:2].islower():
             t[0] = f + t[0][0].lower() + t[0][1:]
@@ -368,7 +426,7 @@ def line(rng: random.Random, lang: str, pool: dict, roll: float, inline: bool = 
                 kinds.append("pictograph")
     if "chatty" in kinds:
         opener = rng.choice(pool["chatty"])
-        if lang == "en" and opener[-1] in ",:" and t[0][:1].isupper() and t[0][1:2].islower() and rng.random() < 0.5:
+        if lang in LATIN_CASE and opener[-1] in ",:" and t[0][:1].isupper() and t[0][1:2].islower() and rng.random() < 0.5:
             t[0] = t[0][0].lower() + t[0][1:]  # "Great, saved 3 rows": target capitalizes it again
         t[0] = opener + ("" if lang in CJK and rng.random() < 0.7 else " ") + t[0]
     if "pictograph" in kinds:
@@ -425,10 +483,10 @@ FORMATS = {"json_line": _json_line, "logfmt": _logfmt, "log_prefix": _prefixed}
 
 
 def structured(rng: random.Random, lang: str, pool: dict) -> dict:
-    """One traced message in a log format. Openers and fillers are left out: they are judged at
-    the start of a line, which here is the format, not the message."""
+    """One traced message in a log format. The message may start with an opener or a filler: slopdam's
+    chatter model finds the message in the line first (chatter.message_span) and judges it alone."""
     for _ in range(20):
-        part = line(rng, lang, pool, 0.25 + 0.75 * rng.random(), inline=True, plain=True)
+        part = line(rng, lang, pool, 0.25 + 0.75 * rng.random(), inline=True)
         if '"' not in part["input"] and "\\" not in part["input"]:
             break
     kind = rng.choice(sorted(FORMATS))

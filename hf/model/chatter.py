@@ -9,5 +9,5 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from slopdam.chatter import (  # noqa: E402,F401
     CJK_PUNCT, DELETE, KEEP, LINE_START, LOG_LABEL, MAX_PIECES, MIXED, OPENER_END, UNSAFE, UPPER, ChatterTagger,
-    guard, predict, rebuild, whole_words,
+    guard, message_span, predict, rebuild, whole_words,
 )

@@ -35,6 +35,8 @@ def apply(text, deleted_words):
     ("Saved 3 rows: done", 4, "Saved 3 rows: done"),                # digits
     ("さて、バックアップ完了", 2, "バックアップ完了"),                    # cut at full-width punctuation
     ("状態：OK", 2, "状態：OK"),                                     # a Japanese or Chinese span ending in "："
+    ("Advertencia: memoria al 91%", 2, "Advertencia: memoria al 91%"),  # Spanish log level
+    ("¡Excelente! Respaldo completado", 3, "Respaldo completado"),  # inverted exclamation mark
 ])
 def test_guard(text, n, want):
     assert apply(text, n) == want
@@ -82,3 +84,40 @@ def test_cli_chatter(model, monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO("Heads up: cache warmed for orders\nuser_id=42 saved\n"))
     assert main(["clean", "--chatter"]) == 0
     assert capsys.readouterr().out == "Cache warmed for orders\nuser_id=42 saved\n"
+
+
+@pytest.mark.parametrize("line, message", [
+    ('{"ts":"2026-03-02T10:11:12Z","level":"info","msg":"Great news! Saved 3 rows"}', "Great news! Saved 3 rows"),
+    ('{"level": "warn", "message": "Heads up, disk at 91%", "shard": 4}', "Heads up, disk at 91%"),
+    ('ts=2026-03-02T10:11:12Z level=info msg="Alright, 300 rows imported" user_id=7', "Alright, 300 rows imported"),
+    ('2026-03-02 10:11:12 INFO  [main] c.e.OrderService - So, 12 orders shipped', "So, 12 orders shipped"),
+    ('[2026-03-02 10:11:12] WARN: Well, the queue is full', "Well, the queue is full"),
+    ('level=error errmsg="Sadly, upload failed" attempt=3', "Sadly, upload failed"),
+    ('2026-03-02 10:11:12 W scheduler[811]: Okay, 2 jobs skipped', "Okay, 2 jobs skipped"),
+    ('2026-03-02T10:11:12.123+09:00 ERROR 자, 업로드 실패', "자, 업로드 실패"),
+    ('Great news! Saved 3 rows', None),
+    ('{"msg":"Okay, say \\"hi\\""}', 'Okay, say \\"hi\\"'),  # raw text, escapes kept
+    ('{"message":"b","msg":"a"}', None),               # the first match is not the msg the parser reads
+    ('{"level":"info","note":"msg"}', None),
+    ('{"broken": ', None),
+    ('[1, 2, 3]', None),
+    ('2026-03-02 10:11:12 INFO ', None),               # nothing after the prefix
+])
+def test_message_span(line, message):
+    span = chatter.message_span(line)
+    assert (line[span[0]:span[1]] if span else None) == message
+
+
+def test_tagger_sees_only_the_message(monkeypatch):
+    seen = []
+
+    def fake_predict(model, tok, texts, device, batch):
+        seen.extend(texts)
+        return [t.replace("Great news! ", "") for t in texts]
+
+    monkeypatch.setattr(chatter, "predict", fake_predict)
+    t = chatter.ChatterTagger.__new__(chatter.ChatterTagger)
+    t.model = t.tok = t.device = None
+    lines = ['{"level":"info","msg":"Great news! Saved"}', "Great news! Saved", 'level=info msg="Great news! ok" n=1']
+    assert t(lines) == ['{"level":"info","msg":"Saved"}', "Saved", 'level=info msg="ok" n=1']
+    assert seen == ["Great news! Saved", "Great news! Saved", "Great news! ok"]

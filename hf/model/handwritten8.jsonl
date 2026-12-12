@@ -1,0 +1,44 @@
+{"id": "hand8-00", "input": "¡Listo! La copia de seguridad de pedidos terminó", "reader": "¡Listo! La copia de seguridad de pedidos terminó", "target": "La copia de seguridad de pedidos terminó", "chatter": true}
+{"id": "hand8-01", "input": "¡Qué bien! Se sincronizaron 412 registros", "reader": "¡Qué bien! Se sincronizaron 412 registros", "target": "Se sincronizaron 412 registros", "chatter": true}
+{"id": "hand8-02", "input": "Bueno, el despliegue de facturas ya está en producción", "reader": "Bueno, el despliegue de facturas ya está en producción", "target": "El despliegue de facturas ya está en producción", "chatter": true}
+{"id": "hand8-03", "input": "Vale, reintento la conexión con la base de datos", "reader": "Vale, reintento la conexión con la base de datos", "target": "Reintento la conexión con la base de datos", "chatter": true}
+{"id": "hand8-04", "input": "Pues nada, el trabajo nocturno falló otra vez", "reader": "Pues nada, el trabajo nocturno falló otra vez", "target": "El trabajo nocturno falló otra vez", "chatter": true}
+{"id": "hand8-05", "input": "¡Buenas noticias! El clúster volvió a estar sano", "reader": "¡Buenas noticias! El clúster volvió a estar sano", "target": "El clúster volvió a estar sano", "chatter": true}
+{"id": "hand8-06", "input": "En resumen: se migraron 18 tablas", "reader": "En resumen: se migraron 18 tablas", "target": "Se migraron 18 tablas", "chatter": true}
+{"id": "hand8-07", "input": "Te cuento: la caché de sesiones está vacía", "reader": "Te cuento: la caché de sesiones está vacía", "target": "La caché de sesiones está vacía", "chatter": true}
+{"id": "hand8-08", "input": "¡Albricias! Las pruebas pasaron sin errores", "reader": "¡Albricias! Las pruebas pasaron sin errores", "target": "Las pruebas pasaron sin errores", "chatter": true}
+{"id": "hand8-09", "input": "Mira, el certificado caduca en 9 días", "reader": "Mira, el certificado caduca en 9 días", "target": "El certificado caduca en 9 días", "chatter": true}
+{"id": "hand8-10", "input": "A ver, la cola de correos tiene 230 mensajes", "reader": "A ver, la cola de correos tiene 230 mensajes", "target": "La cola de correos tiene 230 mensajes", "chatter": true}
+{"id": "hand8-11", "input": "¡Estupendo! Índice reconstruido en 840 ms", "reader": "¡Estupendo! Índice reconstruido en 840 ms", "target": "Índice reconstruido en 840 ms", "chatter": true}
+{"id": "hand8-12", "input": "Total, que el pago quedó rechazado", "reader": "Total, que el pago quedó rechazado", "target": "El pago quedó rechazado", "chatter": true}
+{"id": "hand8-13", "input": "Ojo: el disco del nodo 3 está al 97%", "reader": "Ojo: el disco del nodo 3 está al 97%", "target": "El disco del nodo 3 está al 97%", "chatter": true}
+{"id": "hand8-14", "input": "¡Misión cumplida! Informe exportado", "reader": "¡Misión cumplida! Informe exportado", "target": "Informe exportado", "chatter": true}
+{"id": "hand8-15", "input": "Dicho esto, reinicio el servicio de búsqueda", "reader": "Dicho esto, reinicio el servicio de búsqueda", "target": "Reinicio el servicio de búsqueda", "chatter": true}
+{"id": "hand8-16", "input": "Venga, arrancamos la migración de usuarios", "reader": "Venga, arrancamos la migración de usuarios", "target": "Arrancamos la migración de usuarios", "chatter": true}
+{"id": "hand8-17", "input": "Os informo: la réplica va 12 s por detrás", "reader": "Os informo: la réplica va 12 s por detrás", "target": "La réplica va 12 s por detrás", "chatter": true}
+{"id": "hand8-18", "input": "¡Uf! Por fin respondió el servidor de pagos", "reader": "¡Uf! Por fin respondió el servidor de pagos", "target": "Por fin respondió el servidor de pagos", "chatter": true}
+{"id": "hand8-19", "input": "Pues bien, se enviaron 57 notificaciones", "reader": "Pues bien, se enviaron 57 notificaciones", "target": "Se enviaron 57 notificaciones", "chatter": true}
+{"id": "hand8-20", "input": "¡Hecho! Rama fusionada con main", "reader": "¡Hecho! Rama fusionada con main", "target": "Rama fusionada con main", "chatter": true}
+{"id": "hand8-21", "input": "En pocas palabras, el lote 4 de 9 falló", "reader": "En pocas palabras, el lote 4 de 9 falló", "target": "El lote 4 de 9 falló", "chatter": true}
+{"id": "hand8-22", "input": "¿Sabes qué? La compilación tardó 3 minutos", "reader": "¿Sabes qué? La compilación tardó 3 minutos", "target": "La compilación tardó 3 minutos", "chatter": true}
+{"id": "hand8-23", "input": "Como te decía, el token se renovó", "reader": "Como te decía, el token se renovó", "target": "El token se renovó", "chatter": true}
+{"id": "hand8-24", "input": "Listo para recibir conexiones en el puerto 8080", "reader": "Listo para recibir conexiones en el puerto 8080", "target": "Listo para recibir conexiones en el puerto 8080", "chatter": false}
+{"id": "hand8-25", "input": "Bueno es el único valor permitido en calidad", "reader": "Bueno es el único valor permitido en calidad", "target": "Bueno es el único valor permitido en calidad", "chatter": false}
+{"id": "hand8-26", "input": "Vale de descuento 4471 canjeado", "reader": "Vale de descuento 4471 canjeado", "target": "Vale de descuento 4471 canjeado", "chatter": false}
+{"id": "hand8-27", "input": "Resumen diario enviado a 31 destinatarios", "reader": "Resumen diario enviado a 31 destinatarios", "target": "Resumen diario enviado a 31 destinatarios", "chatter": false}
+{"id": "hand8-28", "input": "Mira-api devolvió el código 503", "reader": "Mira-api devolvió el código 503", "target": "Mira-api devolvió el código 503", "chatter": false}
+{"id": "hand8-29", "input": "Total de filas procesadas: 9120", "reader": "Total de filas procesadas: 9120", "target": "Total de filas procesadas: 9120", "chatter": false}
+{"id": "hand8-30", "input": "Ojo de buey 2 reportó una avería", "reader": "Ojo de buey 2 reportó una avería", "target": "Ojo de buey 2 reportó una avería", "chatter": false}
+{"id": "hand8-31", "input": "Hecho con éxito el respaldo de pedidos", "reader": "Hecho con éxito el respaldo de pedidos", "target": "Hecho con éxito el respaldo de pedidos", "chatter": false}
+{"id": "hand8-32", "input": "Estado: OK", "reader": "Estado: OK", "target": "Estado: OK", "chatter": false}
+{"id": "hand8-33", "input": "Motivo: tiempo de espera agotado", "reader": "Motivo: tiempo de espera agotado", "target": "Motivo: tiempo de espera agotado", "chatter": false}
+{"id": "hand8-34", "input": "Pues-sync terminó con código 0", "reader": "Pues-sync terminó con código 0", "target": "Pues-sync terminó con código 0", "chatter": false}
+{"id": "hand8-35", "input": "Venga.png subido a la carpeta de medios", "reader": "Venga.png subido a la carpeta de medios", "target": "Venga.png subido a la carpeta de medios", "chatter": false}
+{"id": "hand8-36", "input": "Dicho servicio no respondió en 30 s", "reader": "Dicho servicio no respondió en 30 s", "target": "Dicho servicio no respondió en 30 s", "chatter": false}
+{"id": "hand8-37", "input": "Advertencia: memoria al 91% en worker-2", "reader": "Advertencia: memoria al 91% en worker-2", "target": "Advertencia: memoria al 91% en worker-2", "chatter": false}
+{"id": "hand8-38", "input": "Error: no se pudo abrir /var/log/app.log", "reader": "Error: no se pudo abrir /var/log/app.log", "target": "Error: no se pudo abrir /var/log/app.log", "chatter": false}
+{"id": "hand8-39", "input": "Genial-cli instalado en la versión 2.3.1", "reader": "Genial-cli instalado en la versión 2.3.1", "target": "Genial-cli instalado en la versión 2.3.1", "chatter": false}
+{"id": "hand8-40", "input": "Bien formado el JSON de 14 campos", "reader": "Bien formado el JSON de 14 campos", "target": "Bien formado el JSON de 14 campos", "chatter": false}
+{"id": "hand8-41", "input": "Albricias es el nombre del nuevo bucket", "reader": "Albricias es el nombre del nuevo bucket", "target": "Albricias es el nombre del nuevo bucket", "chatter": false}
+{"id": "hand8-42", "input": "A ver qué nodo responde primero: 3 intentos", "reader": "A ver qué nodo responde primero: 3 intentos", "target": "A ver qué nodo responde primero: 3 intentos", "chatter": false}
+{"id": "hand8-43", "input": "Perfecto equilibrio de carga entre 4 réplicas", "reader": "Perfecto equilibrio de carga entre 4 réplicas", "target": "Perfecto equilibrio de carga entre 4 réplicas", "chatter": false}

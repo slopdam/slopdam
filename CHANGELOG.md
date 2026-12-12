@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `slopdam.stream`: clean text while it streams, one finished line at a time (#85). `clean_stream` takes any iterable of strings, `aclean_stream` an async iterable such as the deltas of a streaming model response, and `StreamCleaner` has `feed()` and `close()`. The pieces joined equal `clean()` of the whole text; tests check every conformance input split at random points and as single characters. No output changes.
 - `slopdam fix --verify` (#86): before writing a fixed file, check that nothing but the text inside string literals changed. The syntax trees are compared with string values blanked (f-string expressions and format specs are kept), and the tokens outside string literals, with the whitespace between them, must match. A file that fails is left alone and reported with the reason; the command exits with 3. `slopdam.fixer.verify_fix(before, after)` returns the reason or None. Every fix in the test suite is now checked this way, and fixes over the Python standard library pass on 3.9, 3.12 and 3.15. No output changes.
 - `slopdam report` (#87): files, lines and findings per 1,000 lines, by rule and by folder (`--depth`), as text, JSON or Markdown for `$GITHUB_STEP_SUMMARY`. It uses the same files, scopes and settings as `check` and always exits 0. It counts findings; it gives no score, weights or grades. The GitHub Action gains `summary: "true"`, which adds the report to the job summary before the check runs; this repository's dogfood job uses it. No output changes.
+- The chatter tagger (`--chatter`, `slopdam.chatter`) now reads the message of a JSON line (`msg`, `message`), a logfmt line (`msg`, `message`, `error`, `errmsg`) or a line with a timestamp and level in front, and puts the result back with the rest of the line unchanged (#88). Before, an opener there was never removed. The browser Space does the same. The guard also keeps Spanish log levels (`Advertencia:`, `Información:`). The rules' output does not change.
+- The log-slop generator can build Spanish rows and openers inside structured lines (log-slop v7, not published). A chatter-tagger trained on it missed the release bar and was not released; the model stays at v2 (#88).
+
+### Removed
+- `h.go`, a stray file at the repository root.
 
 ## [1.0.0] - 2026-12-05
 

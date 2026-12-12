@@ -14,6 +14,8 @@ The model only deletes; it never writes new text. Every deletion also has to pas
 set of rules (one run of whole words at the start of a line, ending in punctuation or a Korean
 connective, no digits, paths, file names or key=value), so a line the model is unsure about comes
 back unchanged. Japanese and Chinese openers are cut at full-width punctuation ("さて、", "好的，").
+In a JSON line, a logfmt line or a line with a timestamp and level in front, the model sees only the
+message (`message_span`), so `{"msg":"Great news! Saved"}` loses its opener and nothing else.
 
 The model is downloaded from the Hugging Face Hub on first use, at the revision in `REVISION`.
 This file has no dependency on the rest of slopdam except in `strip`, so it is also published on
@@ -21,6 +23,7 @@ the Hub as the model's `chatter.py`.
 """
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
 from typing import Optional
@@ -43,11 +46,51 @@ OPENER_END = re.compile(r"(?:[,:!?.…、，！？。]|[가-힣]*[면로히도�
 # A log level, a diagnostic label or an exception name says what the line is: never an opener.
 LOG_LABEL = re.compile(
     r"(?i:panic|fatal|error|err|warn|warning|info|debug|trace|note|hint|caution|caused by|exception|traceback"
-    r"|경고|오류|에러|참고|주의|치명적 오류|알림|警告|エラー|注意|情報|致命的エラー|错误|提示|信息|严重|致命错误)(?![\w-])"
+    r"|경고|오류|에러|참고|주의|치명적 오류|알림|警告|エラー|注意|情報|致命的エラー|错误|提示|信息|严重|致命错误"
+    r"|advertencia|aviso|información|depuración|crítico|excepción)(?![\w-])"
     r"|\w*(?:Error|Exception|Warning)(?![\w-])"
 )
 _CJK = "가-힣\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff"
 MIXED = re.compile(rf"[A-Za-z].*[{_CJK}]|[{_CJK}].*[A-Za-z]", re.S)  # "orders에서", "payments磁盘" are content
+
+
+# Structured log lines: the opener sits at the start of the message, not of the line. These find the
+# message so the model sees it alone; the rest of the line is never given to the model.
+_JSON_MSG = re.compile(r'"(?:msg|message)"[ \t]*:[ \t]*"((?:[^"\\]|\\.)*)"')
+_LOGFMT_MSG = re.compile(r'(?:^|[ \t])(?:msg|message|error|errmsg)="((?:[^"\\]|\\.)*)"')  # the keys the rules read as text
+_TIME = r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.,][0-9]+)?(?:Z|[+-][0-9]{2}:?[0-9]{2})?"
+_LEVEL = r"(?:TRACE|DEBUG|INFO|NOTICE|WARN|WARNING|ERROR|FATAL|CRITICAL)"
+_NAME = r"[A-Za-z0-9_.$-]+"  # ASCII only, so hf/space/chatter.js matches the same lines
+_PREFIXES = [
+    re.compile(rf"{_TIME}[ \t]+{_LEVEL}[ \t]+\[[^\]\n]*\][ \t]+{_NAME}[ \t]+-[ \t]+"),  # logback: ts INFO [main] c.e.X - msg
+    re.compile(rf"\[{_TIME}\][ \t]+{_LEVEL}:?[ \t]+"),                                  # [ts] WARN: msg
+    re.compile(rf"{_TIME}[ \t]+[IWEDF][ \t]+{_NAME}\[[0-9]+\]:[ \t]+"),                     # ts W name[pid]: msg
+    re.compile(rf"{_TIME}[ \t]+{_LEVEL}[ \t]+(?:{_NAME}[ \t]+-[ \t]+)?"),                   # ts INFO [logger - ]msg
+]
+
+
+def message_span(line: str) -> Optional[tuple]:
+    """(start, end) of the message inside a JSON line, a logfmt line or a line with a timestamp and
+    level in front, or None for any other line. The span is the raw text between the quotes, escapes
+    included: the guard never deletes a run with a backslash in it, so what is left stays valid."""
+    stripped = line.lstrip()
+    if stripped.startswith("{") and stripped.rstrip().endswith("}"):
+        try:
+            data = json.loads(stripped)
+        except ValueError:
+            return None
+        m = _JSON_MSG.search(line)
+        if not isinstance(data, dict) or not m or data.get("msg", data.get("message")) != json.loads(f'"{m.group(1)}"'):
+            return None
+        return m.span(1)
+    m = _LOGFMT_MSG.search(line)
+    if m:
+        return m.span(1)
+    for p in _PREFIXES:
+        m = p.match(line)
+        if m and m.end() < len(line):
+            return m.end(), len(line)
+    return None
 
 
 def rebuild(text: str, offsets: list, labels: list) -> str:
@@ -85,7 +128,7 @@ def guard(text: str, offsets: list, labels: list) -> list:
     leave something behind, end in punctuation (not a full-width "：") or a Korean connective ending, and contain no
     digits, paths, file names, key=value or a mix of Latin with Hangul, kana or CJK ideographs, and
     do not start with a log level, a diagnostic label or an exception name ("panic:", "Warning:",
-    "경고:", "エラー：", "ValueError:"). Upper-casing
+    "경고:", "エラー：", "Advertencia:", "ValueError:"). Upper-casing
     is kept only on the first piece after that run. Any other line is left exactly as it was."""
     out = list(labels)
     line_start = 0
@@ -164,7 +207,11 @@ class ChatterTagger:
         self.model = Model.from_pretrained(path, revision=revision).to(self.device)
 
     def __call__(self, texts: list, batch: int = 64) -> list:
-        return predict(self.model, self.tok, list(texts), self.device, batch)
+        texts = list(texts)
+        spans = [message_span(t) if "\n" not in t else None for t in texts]
+        inner = [t[s[0]:s[1]] if s else t for t, s in zip(texts, spans)]
+        out = predict(self.model, self.tok, inner, self.device, batch)
+        return [t[:s[0]] + o + t[s[1]:] if s else o for t, s, o in zip(texts, spans, out)]
 
 
 @lru_cache(maxsize=None)
