@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Out
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
 ### Added
 - `@slopdam/core/stream` (#85): `cleanStream` cleans an iterable or async iterable of strings one finished line at a time, `cleanTransform` does the same as a web `TransformStream`, and `StreamCleaner` has `feed()` and `close()`. The pieces joined equal `clean()` of the whole text, as in Python's `slopdam.stream`. No output changes.
 
