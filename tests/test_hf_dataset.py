@@ -32,7 +32,7 @@ def test_labels_match_slopdam_and_negatives_stay():
             assert r["target"] == r["reader"]  # target only goes beyond the rules for filler and chatter
         else:
             assert r["target"] != r["reader"]
-    assert {r["lang"] for r in data["train"]} == {"en", "ko", "ja", "zh"}
+    assert {r["lang"] for r in data["train"]} == {"en", "ko", "ja", "zh", "es"}
     assert len(data["conformance"]) >= 100
 
 

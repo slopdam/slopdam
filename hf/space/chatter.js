@@ -14,7 +14,8 @@ const CJK_PUNCT = "、，！？：。";
 const OPENER_END = /(?:[,:!?.…、，！？。]|[가-힣]*[면로히도피대럼과만데])$/u;
 const LOG_LABEL_I = new RegExp(
   "^(?:panic|fatal|error|err|warn|warning|info|debug|trace|note|hint|caution|caused by|exception|traceback" +
-  "|경고|오류|에러|참고|주의|치명적 오류|알림|警告|エラー|注意|情報|致命的エラー|错误|提示|信息|严重|致命错误)" +
+  "|경고|오류|에러|참고|주의|치명적 오류|알림|警告|エラー|注意|情報|致命的エラー|错误|提示|信息|严重|致命错误" +
+  "|advertencia|aviso|información|depuración|crítico|excepción)" +
   `(?![\\p{L}\\p{N}_-])`, "iu");
 const LOG_LABEL = new RegExp(`^${W}*(?:Error|Exception|Warning)(?![\\p{L}\\p{N}_-])`, "u");
 const CJK = "가-힣\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff";
@@ -136,6 +137,61 @@ export function apply(text, offsets, labels) {
 export async function loadVocab(url) {
   const tok = await (await fetch(url)).json();
   return new Map(Object.entries(tok.model.vocab));
+}
+
+// Structured log lines: the model sees only the message. Same patterns as messageSpan in chatter.py.
+const JSON_MSG = /"(?:msg|message)"[ \t]*:[ \t]*"((?:[^"\\]|\\.)*)"/;
+const LOGFMT_MSG = /(?:^|[ \t])(?:msg|message|error|errmsg)="((?:[^"\\]|\\.)*)"/;
+const TIME = "[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.,][0-9]+)?(?:Z|[+-][0-9]{2}:?[0-9]{2})?";
+const LEVEL = "(?:TRACE|DEBUG|INFO|NOTICE|WARN|WARNING|ERROR|FATAL|CRITICAL)";
+const NAME = "[A-Za-z0-9_.$-]+";
+const PREFIXES = [
+  `${TIME}[ \\t]+${LEVEL}[ \\t]+\\[[^\\]\\n]*\\][ \\t]+${NAME}[ \\t]+-[ \\t]+`,
+  `\\[${TIME}\\][ \\t]+${LEVEL}:?[ \\t]+`,
+  `${TIME}[ \\t]+[IWEDF][ \\t]+${NAME}\\[[0-9]+\\]:[ \\t]+`,
+  `${TIME}[ \\t]+${LEVEL}[ \\t]+(?:${NAME}[ \\t]+-[ \\t]+)?`,
+].map((p) => new RegExp("^" + p));
+
+/** [start, end] of the message in a JSON line, a logfmt line or a line with a timestamp and level in front, or null. */
+export function messageSpan(line) {
+  const stripped = line.trimStart();
+  if (stripped.startsWith("{") && stripped.trimEnd().endsWith("}")) {
+    let data;
+    try {
+      data = JSON.parse(stripped);
+    } catch {
+      return null;
+    }
+    const m = JSON_MSG.exec(line);
+    if (!data || typeof data !== "object" || Array.isArray(data) || !m) return null;
+    let value;
+    try {
+      value = JSON.parse(`"${m[1]}"`);
+    } catch {
+      return null;
+    }
+    if (("msg" in data ? data.msg : data.message) !== value) return null;
+    const end = m.index + m[0].length - 1;
+    return [end - m[1].length, end];
+  }
+  const m = LOGFMT_MSG.exec(line);
+  if (m) {
+    const end = m.index + m[0].length - 1;
+    return [end - m[1].length, end];
+  }
+  for (const p of PREFIXES) {
+    const pm = p.exec(line);
+    if (pm && pm[0].length < line.length) return [pm[0].length, line.length];
+  }
+  return null;
+}
+
+/** stripOpener on the message alone when the line is structured, else on the whole line. */
+export async function stripLine(ort, session, vocab, line) {
+  const span = line.includes("\n") ? null : messageSpan(line);
+  if (!span) return stripOpener(ort, session, vocab, line);
+  const [a, b] = span;
+  return line.slice(0, a) + (await stripOpener(ort, session, vocab, line.slice(a, b))) + line.slice(b);
 }
 
 /** Strip the opener of one line of slopdam output; `ort` is the onnxruntime-web module. */

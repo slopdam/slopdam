@@ -101,7 +101,7 @@
 
 <script type="module">
   import { Sanitizer, LEVELS } from "https://cdn.jsdelivr.net/npm/@slopdam/core@0.7.0/dist/esm/index.js";
-  import { loadVocab, stripOpener } from "./chatter.js";
+  import { loadVocab, stripLine } from "./chatter.js";
 
   // slopdam/chatter-tagger v2, int8 ONNX, at a fixed revision
   const MODEL = "https://huggingface.co/slopdam/chatter-tagger/resolve/dfb1875915980b39342f0ed63e7f171907e9cb1a";
@@ -193,7 +193,7 @@
     try {
       const m = await loadModel();
       const lines = [];
-      for (const line of cleaned.split("\n")) lines.push(await stripOpener(m.ort, m.session, m.vocab, line));
+      for (const line of cleaned.split("\n")) lines.push(await stripLine(m.ort, m.session, m.vocab, line));
       if (mine === pending) out.textContent = lines.join("\n");
     } catch (e) {
       model = null;
